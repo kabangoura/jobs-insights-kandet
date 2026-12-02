@@ -202,6 +202,13 @@ def parse_search_page(html: str, search_term: str = "") -> SearchPage:
     return SearchPage(records=records, announced_total=parser.announced_total)
 
 
+PAGE_ATTEMPTS = 3
+PAGES_WITHOUT_NEW = 3
+RESULTS_PER_PAGE = 25
+PAGE_MARGIN = 5
+RETRY_DELAY_SECONDS = 30
+
+
 def fetch_guichet(
     term: str = "",
     province: str | None = "QC",
@@ -210,8 +217,14 @@ def fetch_guichet(
 ) -> tuple[list[SourceRecord], dict[str, object]]:
     """Parcourt toutes les pages de résultats d'une recherche, sans plafond.
 
-    Arrêt quand une page est vide, quand elle ne contient que des offres déjà
-    vues, ou quand le total annoncé par le site est atteint.
+    Arrêt quand une page est vide, quand PAGES_WITHOUT_NEW pages de suite ne contiennent
+    que des offres déjà vues, quand le total annoncé est atteint, ou après la dernière page
+    prévue (+ PAGE_MARGIN par sécurité).
+
+    Essai du 1er décembre 2026 (2 734 offres annoncées, 112 pages) : l'ordre des résultats
+    change pendant la lecture, et des pages sans nouvelle offre arrivent dès la page 33.
+    S'arrêter à la première aurait fait perdre environ 1 000 annonces. Au plus deux pages
+    de suite étaient sans nouveauté.
     """
     records: list[SourceRecord] = []
     seen_ids: set[str] = set()
@@ -219,13 +232,26 @@ def fetch_guichet(
     pages_read = 0
     page = 1
 
+    error = ""
+    pages_without_new = 0
     while True:
         if page > 1:
             time.sleep(GUICHET_DELAY_SECONDS)
-        html = fetch_url(
-            build_search_url(page, term, province, cnp_codes),
-            "text/html",
-        ).decode("utf-8", errors="replace")
+        # Une page qui ne répond pas est réessayée ; si elle échoue encore, on garde les pages
+        # déjà lues (1er décembre 2026 : expiration de délai au milieu de 110 pages).
+        html = ""
+        for attempt in range(1, PAGE_ATTEMPTS + 1):
+            try:
+                html = fetch_url(build_search_url(page, term, province, cnp_codes), "text/html").decode(
+                    "utf-8", errors="replace")
+                break
+            except OSError as failure:
+                if attempt == PAGE_ATTEMPTS:
+                    error = f"page {page} : {failure}"
+                else:
+                    time.sleep(RETRY_DELAY_SECONDS)
+        if error:
+            break
         result = parse_search_page(html, search_term=term)
         pages_read += 1
         if announced_total is None:
@@ -234,11 +260,16 @@ def fetch_guichet(
         new_records = [record for record in result.records if record.source_id not in seen_ids]
         if progress is not None:
             progress(page, len(result.records), announced_total)
-        if not new_records:
+        if not result.records:
+            break
+        pages_without_new = 0 if new_records else pages_without_new + 1
+        if pages_without_new >= PAGES_WITHOUT_NEW:
             break
         records.extend(new_records)
         seen_ids.update(record.source_id for record in new_records)
         if announced_total is not None and len(seen_ids) >= announced_total:
+            break
+        if announced_total is not None and page >= -(-announced_total // RESULTS_PER_PAGE) + PAGE_MARGIN:
             break
         page += 1
 
@@ -247,5 +278,6 @@ def fetch_guichet(
         "announced_total": announced_total,
         "collected": len(records),
         "pages_read": pages_read,
+        "error": error,  # vide si toutes les pages ont été lues
     }
     return records, summary

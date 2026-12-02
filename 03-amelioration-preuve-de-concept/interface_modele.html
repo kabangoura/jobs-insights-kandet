@@ -282,7 +282,7 @@
   <p class="creation">{{CREATION}} · relancez <code>python main.py</code> pour une nouvelle collecte, puis rafraîchissez cette page (F5)</p>
   <div class="maj" id="maj" hidden>
     <button type="button" id="maj-bouton" class="principal">Mettre à jour les offres</button>
-    <span id="maj-etat" aria-live="polite">Lance une nouvelle collecte (quelques minutes), puis recharge la page.</span>
+    <span id="maj-etat" aria-live="polite">Lance une nouvelle collecte (environ 20 minutes ; la progression s'affiche ici), puis recharge la page.</span>
   </div>
   <p class="creation" id="maj-aide" hidden>Pour avoir le bouton « Mettre à jour les offres » : lancez <code>python serveur.py</code>, puis ouvrez <code>http://127.0.0.1:8000</code>.</p>
 </header>
@@ -345,6 +345,7 @@
       <label class="case"><input type="checkbox" id="actives"> Cacher les offres expirées</label>
       <label class="case"><input type="checkbox" id="avecDescription"> Description complète seulement</label>
       <label class="case"><input type="checkbox" id="suivies"> Mes offres suivies seulement</label>
+      <label class="case" id="case-masse" hidden><input type="checkbox" id="masquerMasse" checked> Masquer les annonceurs de masse</label>
     </div>
     <div class="champ">
       <label for="tri">Trier par</label>
@@ -502,6 +503,7 @@
   function lireAdresse() {
     const params = new URLSearchParams(location.hash.slice(1));
     vue = ["stats", "suivi"].includes(params.get("vue")) ? params.get("vue") : "liste";
+    $("masquerMasse").checked = params.get("masse") !== "1";
     for (const id of champs) {
       if (!params.has(id)) continue;
       const champ = $(id);
@@ -519,6 +521,7 @@
       else if (champ.value && !(id === "tri" && (champ.value === "recent" || champ.value === "cv")) && !(id === "unite" && champ.value === "année")) params.set(id, champ.value);
     }
     if (vue !== "liste") params.set("vue", vue);
+    if (!$("masquerMasse").checked) params.set("masse", "1");  // la case est cochée par défaut
     const hash = params.toString();
     history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
   }
@@ -546,6 +549,7 @@
       if (modeChoisi && (o.mode || "Non précisé") !== modeChoisi) return false;
       if (langueChoisie && (o.langue || "Non précisé") !== langueChoisie) return false;
       if (suivies && !suivi.obtenir(o)) return false;
+      if (o.masse && $("masquerMasse").checked) return false;
       if (actives) { const j = joursAvant(o.expire); if (j !== null && j < 0) return false; }
       if (mots.length) {
         const texte = simple([o.titre, o.titreCnp, o.employeur, o.ville, o.region, o.technos.join(" "), o.competences.join(" "), o.resume].join(" "));
@@ -637,6 +641,7 @@
     art.append(meta);
 
     const badges = element("div", "badges");
+    if (o.masse) badges.append(element("span", "badge bientot", `Annonceur de masse : ${o.masse} annonces`));
     if (o.langue === "Anglais") badges.append(element("span", "badge", "Annonce en anglais"));
     else if (o.langue === "Français et anglais") badges.append(element("span", "badge", "Annonce bilingue"));
     if (o.republiee) badges.append(element("span", "badge", "Republiée"));
@@ -716,13 +721,23 @@
     if (autres.length) {
       const bloc = element("div", "semblables");
       bloc.append(element("div", "", `Même poste publié ${autres.length + 1} fois par cet employeur. Les autres annonces :`));
-      const ul = element("ul");
-      for (const a of autres) {
+      // Les 5 premières annonces, puis les autres dans une partie repliable (Workada : jusqu'à 84 villes).
+      const ligneAnnonce = (a) => {
         const li = element("li");
         li.append(lienSur(a.lien, texteAnnonce(a, o)) || document.createTextNode(texteAnnonce(a, o)));
-        ul.append(li);
-      }
+        return li;
+      };
+      const ul = element("ul");
+      ul.append(...autres.slice(0, 5).map(ligneAnnonce));
       bloc.append(ul);
+      if (autres.length > 5) {
+        const plus = element("details");
+        plus.append(element("summary", "", `Voir les ${autres.length - 5} autres annonces`));
+        const suite = element("ul");
+        suite.append(...autres.slice(5).map(ligneAnnonce));
+        plus.append(suite);
+        bloc.append(plus);
+      }
       art.append(bloc);
     }
 
@@ -1039,6 +1054,7 @@
   }
 
   let resultatsCourants = [];
+  const ANNONCES_MASSE = OFFRES.filter((o) => o.masse).length;
   const NOMBRE_POSTES = new Set(OFFRES.map((o) => o.groupe)).size;
 
   // Une carte par poste : les annonces semblables (même titre, même employeur, même site) vont sur la carte
@@ -1062,6 +1078,10 @@
     compte.textContent = `${cartes.length} offre${cartes.length > 1 ? "s" : ""} sur ${NOMBRE_POSTES}`;
     if (resultatsCourants.length !== cartes.length) {
       compte.append(element("small", "annonces", ` · ${resultatsCourants.length} annonces`));
+    }
+    // Ne jamais cacher en silence : on dit combien d'annonces d'annonceurs de masse sont masquées.
+    if ($("masquerMasse").checked && ANNONCES_MASSE) {
+      compte.append(element("small", "annonces", ` · ${ANNONCES_MASSE} annonces d'annonceurs de masse masquées`));
     }
     const statistiques = vue === "stats", candidatures = vue === "suivi";
     $("vue-liste").setAttribute("aria-pressed", String(vue === "liste"));
@@ -1271,6 +1291,8 @@
   $("case-nouvelles").hidden = !OFFRES.some((o) => o.nouvelle && !o.republiee);
   lireAdresse();
 
+  $("case-masse").hidden = !ANNONCES_MASSE;
+  $("masquerMasse").addEventListener("change", () => mettreAJour(true));
   for (const id of champs) {
     $(id).addEventListener(id === "q" || id === "salaire" ? "input" : "change", () => {
       if (id === "region") remplirVilles();
@@ -1279,7 +1301,7 @@
   }
   $("effacer").addEventListener("click", () => {
     for (const id of champs) { const c = $(id); if (c.type === "checkbox") c.checked = false; else c.value = ""; }
-    $("tri").value = comparaison ? "cv" : "recent"; $("unite").value = "année";
+    $("tri").value = comparaison ? "cv" : "recent"; $("unite").value = "année"; $("masquerMasse").checked = true;
     remplirVilles();
     mettreAJour(true);
   });

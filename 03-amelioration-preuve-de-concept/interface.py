@@ -87,6 +87,8 @@ def offer_to_row(offer: AggregatedOffer, number: int) -> dict[str, object]:
         "devise": offer.salary_currency,
         "negocier": offer.salary_negotiable,
         "equiv": _equivalent(offer),
+        # Annonceur de masse (fiches.mass_posters) : nombre d'annonces de cet employeur, sinon 0.
+        "masse": max((int(r.source_data.get("mass_poster") or 0) for r in offer.source_records), default=0),
         "niveau": offer.level,
         "experience": offer.experience,
         "technos": offer.technologies,

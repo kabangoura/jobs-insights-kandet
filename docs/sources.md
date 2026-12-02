@@ -15,16 +15,18 @@ Les employeurs de Greenhouse et de Lever sont dans [`pages_carrieres.json`](../0
 
 Chaque offre garde sa provenance : la source, le site d'origine (par exemple Jobillico pour une offre lue sur le Guichet-Emplois) et le lien vers l'offre originale.
 
-## Volume (collecte du 25 novembre 2026)
+## Volume (collecte du 2 décembre 2026, 22 minutes, aucune erreur)
 
 | Source | Annonces |
 |---|---|
-| Guichet-Emplois | 178 |
-| Remotive | 7 |
-| Jobicy | 51 |
-| Greenhouse | 101 |
+| Guichet-Emplois | 1 922, dont 1 764 d'un seul annonceur de masse (Workada, via Talent.com) |
+| Greenhouse | 106 |
+| Jobicy | 50 |
 | Lever | 29 |
-| **Total** | **366 annonces, 365 offres après les doublons** |
+| Remotive | 6 |
+| **Total** | **2 113 annonces ; 349 sans l'annonceur de masse** |
+
+Depuis la fin novembre, le Guichet-Emplois annonce environ 2 700 offres TI au Québec au lieu de 180, à cause d'un seul employeur qui répète une dizaine d'annonces dans des centaines de villes. L'application le repère (« annonceur de masse » : plus de 30 annonces), lit peu à peu ses fiches et le masque par défaut dans la page. Le détail est dans la [note](../03-amelioration-preuve-de-concept/note-livrable-3.md).
 
 ## Sources écartées
 

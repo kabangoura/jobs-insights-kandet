@@ -211,6 +211,31 @@ def apply_details(record: SourceRecord, details: JobPostingDetails) -> None:
     }
 
 
+# Annonceurs de masse (essai du 1er décembre 2026) : sur le Guichet-Emplois, un seul employeur
+# (Workada, via Talent.com) publiait 744 annonces, une dizaine de titres répétés dans des centaines
+# de villes. Lire toutes leurs fiches (5 s chacune) prendrait des heures. Pour un employeur qui a
+# plus de MASS_POSTER_MIN annonces, on lit les fiches déjà en cache et au plus MASS_POSTER_NEW_POSTINGS
+# nouvelles fiches par collecte : le cache se remplit d'une collecte à l'autre.
+MASS_POSTER_MIN = 30
+MASS_POSTER_NEW_POSTINGS = 15
+
+
+def mass_posters(records: list[SourceRecord]) -> dict[str, int]:
+    """{employeur (sans accents ni majuscules): nombre d'annonces} pour les annonceurs de masse."""
+    counts: dict[str, int] = {}
+    for record in records:
+        if record.source == "Guichet-Emplois" and record.employer.strip():
+            key = _employer_key(record.employer)
+            counts[key] = counts.get(key, 0) + 1
+    return {key: count for key, count in counts.items() if count > MASS_POSTER_MIN}
+
+
+def _employer_key(employer: str) -> str:
+    from texte import normalize
+
+    return " ".join(normalize(employer).split())
+
+
 def enrich_with_postings(
     records: list[SourceRecord],
     cache_dir: Path,
@@ -221,13 +246,29 @@ def enrich_with_postings(
 
     Une fiche déjà dans le cache n'est pas redemandée au site. Sinon, on
     attend 5 s avant chaque téléchargement (Crawl-delay du robots.txt).
+    Annonceurs de masse : voir MASS_POSTER_MIN plus haut.
     """
     targets = [record for record in records if record.source == "Guichet-Emplois"]
+    massive = mass_posters(targets)
+    new_allowed = dict.fromkeys(massive, MASS_POSTER_NEW_POSTINGS)
+    kept, skipped = [], 0
+    for record in targets:
+        key = _employer_key(record.employer)
+        if key in massive:
+            record.source_data["mass_poster"] = massive[key]  # nombre d'annonces de cet employeur
+            if not (cache_dir / f"{record.source_id}.html").exists():
+                if new_allowed[key] <= 0:
+                    skipped += 1
+                    continue
+                new_allowed[key] -= 1
+        kept.append(record)
+    targets = kept
     if max_postings is not None:
         targets = targets[:max_postings]
 
     cache_dir.mkdir(parents=True, exist_ok=True)
-    summary: dict[str, object] = {"read": 0, "from_cache": 0, "downloaded": 0, "errors": []}
+    summary: dict[str, object] = {"read": 0, "from_cache": 0, "downloaded": 0, "errors": [],
+                                  "mass_posters": massive, "skipped_mass_poster": skipped}
     errors: list[str] = summary["errors"]  # type: ignore[assignment]
 
     for index, record in enumerate(targets, start=1):

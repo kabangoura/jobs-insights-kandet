@@ -280,6 +280,10 @@ def collect(args: argparse.Namespace) -> tuple[list[AggregatedOffer], dict[str, 
             )
             source_records.extend(records)
             searches.append(search)
+            if search.get("error"):
+                # Les pages déjà lues sont gardées ; la collecte n'est pas complète (pas de ménage du cache).
+                errors.append(f"Guichet-Emplois ({label}) arrêté après {search['pages_read']} page(s), "
+                              f"{search['collected']} annonces gardées : {search['error']}")
         except (OSError, ValueError) as error:
             errors.append(f"Guichet-Emplois ({label}) : {error}")
 
@@ -340,6 +344,10 @@ def collect(args: argparse.Namespace) -> tuple[list[AggregatedOffer], dict[str, 
             f"Fiches lues : {postings['read']} ({postings['from_cache']} du cache, "
             f"{postings['downloaded']} téléchargées), erreurs : {len(postings['errors'])}"  # type: ignore[arg-type]
         )
+        if postings.get("mass_posters"):
+            # Annonceurs de masse : fiches lues peu à peu (fiches.MASS_POSTER_NEW_POSTINGS par collecte).
+            names = ", ".join(f"{name} ({count} annonces)" for name, count in postings["mass_posters"].items())  # type: ignore[union-attr]
+            print(f"Annonceurs de masse : {names} ; {postings['skipped_mass_poster']} fiche(s) laissée(s) pour les prochaines collectes")
 
     report = {
         "parameters": {
@@ -469,8 +477,11 @@ def describe_changes(offers: list[AggregatedOffer], previous_date: str) -> str:
     """Phrase affichée en haut de la page HTML.
 
     On compte comme dans la page : les annonces semblables font une seule offre
-    (semblables.py), et une annonce republiée n'est pas une nouvelle offre.
+    (semblables.py), une annonce republiée n'est pas une nouvelle offre, et les annonceurs
+    de masse (fiches.mass_posters), masqués par défaut dans la page, ne sont pas comptés.
     """
+    offers = [offer for offer in offers
+              if not any(record.source_data.get("mass_poster") for record in offer.source_records)]
     groups = similar_groups(offers)
     again = republished(offers, groups)
     new_offers = len({groups[i] for i, offer in enumerate(offers) if offer.new_since_previous and not again[i]})

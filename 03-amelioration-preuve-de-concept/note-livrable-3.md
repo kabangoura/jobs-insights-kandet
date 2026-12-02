@@ -28,7 +28,7 @@ Toutes les commandes suivantes se lancent depuis ce dossier.
 python -m unittest discover -p "test_*.py" -v
 ```
 
-La dernière ligne doit être `OK`, après `Ran 284 tests`. Dix tests exécutent les scripts de la page avec Node.js : le CV, la lettre et les statistiques (comparés avec Python), et le suivi des candidatures. Si Node.js n'est pas installé, ces tests sont simplement sautés (`skipped`).
+La dernière ligne doit être `OK`, après `Ran 294 tests`. Dix tests exécutent les scripts de la page avec Node.js : le CV, la lettre et les statistiques (comparés avec Python), et le suivi des candidatures. Si Node.js n'est pas installé, ces tests sont simplement sautés (`skipped`).
 
 ### 3. Lancer la collecte
 
@@ -352,7 +352,7 @@ python .\03-amelioration-preuve-de-concept\main.py --depuis .\03-amelioration-pr
 # Collecte régulière : comparaison avec la collecte précédente, page à jour, ménage du cache
 python .\03-amelioration-preuve-de-concept\main.py --nettoyer-cache --html --resume-seulement
 
-# Tests hors ligne (284 tests)
+# Tests hors ligne (294 tests)
 python -m unittest discover -s 03-amelioration-preuve-de-concept -p "test_*.py" -v
 ```
 
@@ -379,7 +379,7 @@ Sorties :
 | Technologies détectées | 0 | 83 offres |
 | Niveau (débutant, intermédiaire, avancé) | 0 | 124 offres |
 | Stages détectés | 0 | 1 confirmé |
-| Tests hors ligne | 33 | 284 |
+| Tests hors ligne | 33 | 294 |
 
 Les compteurs de la dernière colonne viennent du résumé de `offres.json` (`summary.filled_fields`).
 
@@ -732,6 +732,18 @@ Résultat de la vraie collecte : 34 offres de plus avec un salaire (Greenhouse 2
 Pour comparer un taux horaire avec un salaire annuel, il faut le nombre d'heures par semaine. Essai : seulement 3 offres horaires sur 71 l'écrivent dans leur description. Mais la fiche du Guichet-Emplois le donne dans une balise à côté du salaire (« 26,58 $ de l'heure / 35 », balise `workHours`) : 101 fiches sur 221 l'ont, et `fiches.py` ne la lisait pas.
 
 Ajouts : lecture de `workHours` dans `fiches.py`, `normalisation.annual_equivalent` (heures écrites × 52 semaines, ou mois × 12 ; jamais de valeur supposée), la ligne « ≈ 48 376 $ par année (35 h/sem. × 52 sem.) » sous le salaire, le tri « Salaire le plus élevé » et le filtre « Salaire minimum par année » qui en tiennent compte, et deux colonnes dans l'export CSV. Résultat de la vraie collecte : 51 taux horaires sur 71 et les 6 salaires mensuels ont un équivalent. Les 5 nouveaux tests (`test_salaire_equivalent.py`) reprennent le balisage réel de la fiche de Revenu Québec.
+
+### Le Guichet-Emplois du 1er décembre : annonceur de masse, pagination et pannes
+
+Trois problèmes trouvés en regardant les collectes du 29 et du 30 novembre, faites sur un poste du collège :
+
+1. **Chemins trop longs.** Les noms de fichiers du cache des autres sources donnaient des chemins de 299 caractères ; Windows en accepte 260. Sur ce poste, Jobicy et les 12 pages carrières ont toutes échoué. Corrigé : nom court (empreinte de l'adresse), chemin le plus long maintenant de 246 caractères.
+2. **Annonceur de masse.** La recherche annonçait 2 734 offres TI au Québec au lieu de 178. Lecture de toutes les pages (112 pages, 15 min) : 1 966 annonces uniques, dont **1 808 d'un seul employeur, Workada** (via Talent.com), une dizaine de titres répétés dans des centaines de villes (« Remote Video Specialist », « Remote Automation Specialist (Zapier) »…), dont seulement un tiers parle d'informatique. Toutes les autres annonces : 158. Règle ajoutée (`fiches.py`) : un employeur avec plus de 30 annonces dans une collecte est un « annonceur de masse » ; ses fiches déjà en cache sont lues, et au plus 15 nouvelles fiches par collecte. Dans la page : ses annonces sont regroupées par titre, avec le badge « Annonceur de masse : N annonces », et la case « Masquer les annonceurs de masse » est cochée par défaut. Le compteur dit combien d'annonces sont masquées.
+3. **Pagination.** L'ordre des résultats change pendant la lecture : des pages sans aucune nouvelle offre arrivent dès la page 33 (puis 35, 36, 56…). L'ancienne règle s'arrêtait à la première : la collecte du 30 novembre s'est arrêtée à 751 annonces. Nouvelle règle : arrêt après une page vide, après **trois** pages de suite sans nouveauté (au plus deux ont été vues), au total annoncé, ou après la dernière page prévue + 5.
+
+Et une panne : deux expirations de délai pendant la lecture des 112 pages. Une page qui ne répond pas est maintenant réessayée (jusqu'à 3 essais, 30 s d'attente) ; si elle échoue encore, les pages déjà lues sont gardées et l'erreur est signalée (avant, toute la recherche était perdue).
+
+Les tests (`test_annonceurs_masse.py`, `test_guichet_reprise.py` et `test_guichet.py`) échouent avec l'ancien code.
 
 ### Ce que les données montrent (17 novembre)
 

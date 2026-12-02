@@ -138,15 +138,28 @@ class FetchGuichetTests(unittest.TestCase):
         self.assertEqual(summary["pages_read"], 3)
 
     def test_stops_if_site_repeats_the_same_page(self) -> None:
+        # Arrêt après trois pages de suite sans nouvelle offre (règle du 1er décembre 2026).
         page = self.pages([25], total=None)[0]
         with (
-            patch("guichet.fetch_url", side_effect=[page, page]) as fetch,
+            patch("guichet.fetch_url", side_effect=[page] * 4) as fetch,
             patch("guichet.time.sleep"),
         ):
             records, _summary = fetch_guichet()
 
         self.assertEqual(len(records), 25)
-        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual(fetch.call_count, 4)
+
+    def test_one_page_without_new_offers_does_not_stop_the_search(self) -> None:
+        # Cas réel : l'ordre change pendant la lecture ; la page 33 n'avait rien de nouveau,
+        # mais les pages suivantes, oui.
+        first, second = self.pages([25, 25], total=None)
+        with (
+            patch("guichet.fetch_url", side_effect=[first, first, second, second, second, second]),
+            patch("guichet.time.sleep"),
+        ):
+            records, _summary = fetch_guichet()
+
+        self.assertEqual(len(records), 50)
 
 
 if __name__ == "__main__":
