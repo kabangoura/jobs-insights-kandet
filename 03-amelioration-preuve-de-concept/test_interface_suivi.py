@@ -115,7 +115,7 @@ class PageTests(unittest.TestCase):
     def test_tracking_is_in_the_page(self) -> None:
         page = build_html([offer(1)], generated_on="2026-11-24")
         self.assertIn("function creerSuivi", page)
-        self.assertIn('<button type="button" id="vue-suivi" aria-pressed="false">Mes candidatures</button>', page)
+        self.assertIn('<button type="button" id="vue-suivi" data-vue="suivi">Mes candidatures</button>', page)
         self.assertIn('<input type="checkbox" id="suivies"> Mes offres suivies seulement', page)
         self.assertNotIn("{{", page)
 

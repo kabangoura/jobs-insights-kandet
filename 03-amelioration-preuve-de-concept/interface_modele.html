@@ -66,6 +66,33 @@
   .maj { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
   .maj span { font-size: 13.5px; color: var(--doux); overflow-wrap: anywhere; }
   .maj button:disabled { opacity: .7; cursor: progress; }
+  .tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; }
+  .tete .maj { margin-top: 0; }
+  /* Barre des 5 étapes du parcours */
+  .etapes { background: var(--carte); border-bottom: 1px solid var(--bord); position: sticky; top: 0; z-index: 5; }
+  .etapes ol { list-style: none; display: flex; gap: 6px; max-width: 1280px; margin: 0 auto; padding: 8px 24px; overflow-x: auto; counter-reset: etape; }
+  .etapes li { flex: none; counter-increment: etape; }
+  .etapes button { border-color: transparent; background: none; color: var(--doux); font-weight: 600; white-space: nowrap; }
+  .etapes button::before {
+    content: counter(etape); display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px;
+    border-radius: 50%; border: 1px solid var(--bord); font-size: 12.5px;
+  }
+  .etapes button[aria-current="step"] { background: var(--accent-fond); color: var(--accent); border-color: var(--accent); }
+  .etapes button[aria-current="step"]::before { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+  .etapes button.fait::before { content: "✓"; background: var(--vert-fond); border-color: var(--vert); color: var(--vert); }
+  .page.sans-filtres { grid-template-columns: minmax(0, 900px); justify-content: center; }
+  .page.sans-filtres > aside { display: none; }
+  .etape-bloc { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; box-shadow: var(--ombre); }
+  .etape-bloc h2 { margin: 0 0 6px; font-size: 19px; }
+  .etape-bloc h3 { margin: 20px 0 6px; font-size: 16px; }
+  .etape-bloc .vide { margin-top: 10px; }
+  .vide button { margin-top: 12px; }
+  .explication { font-size: 14px; color: var(--doux); margin-top: 8px; }
+  .explication summary { cursor: pointer; color: var(--accent); }
+  .explication ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+  #pourmoi-resume { margin: 8px 0 0; font-size: 14px; }
+  #candidature-offre article { box-shadow: none; }
+  .titre-etape { margin: 0 0 6px; font-size: 19px; }
   .page {
     display: grid;
     grid-template-columns: 290px 1fr;
@@ -220,7 +247,6 @@
   #plus { display: block; margin: 16px auto 0; }
   /* Comparaison avec un CV */
   .bloc-cv { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--ombre); }
-  .bloc-cv > details > summary { cursor: pointer; font-weight: 600; }
   .bloc-cv .discret { font-weight: 400; color: var(--doux); font-size: 13.5px; }
   .bloc-cv .aide { color: var(--doux); font-size: 14px; margin: 10px 0; }
   .bloc-cv textarea {
@@ -240,19 +266,12 @@
   .cv-ligne .manque { color: var(--orange); }
   /* Vérification d'une lettre de motivation */
   button.lien-bouton { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: 14px; }
-  #dialogue-lettre {
-    width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0;
-    border: 1px solid var(--bord); border-radius: 12px; background: var(--carte); color: var(--texte);
-  }
-  #dialogue-lettre::backdrop { background: rgba(10, 14, 22, .55); }
-  #dialogue-lettre .contenu { padding: 18px 20px; overflow-y: auto; max-height: calc(100vh - 34px); }
-  #dialogue-lettre h2 { margin: 0 0 4px; font-size: 18px; }
-  #dialogue-lettre .offre-visee { color: var(--doux); margin: 0 0 12px; font-size: 14px; }
-  #dialogue-lettre textarea {
+  #candidature .aide { color: var(--doux); font-size: 14px; margin: 6px 0 10px; }
+  #candidature textarea {
     width: 100%; min-height: 160px; padding: 8px 10px; margin-top: 8px; font: inherit; font-size: 14px;
     border: 1px solid var(--bord); border-radius: 6px; background: var(--fond); color: var(--texte); resize: vertical;
   }
-  #dialogue-lettre .actions { margin-top: 10px; }
+  #candidature .actions { margin-top: 10px; }
   #lettre-message { font-size: 14px; margin: 8px 0 0; }
   #lettre-message.erreur { color: var(--rouge); }
   .verifs { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; font-size: 14px; }
@@ -266,6 +285,11 @@
     .page { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
     aside { position: static; padding: 12px 16px; }
     header { padding: 16px; }
+    /* Au téléphone, les 5 étapes restent toutes visibles (sur deux lignes) et la barre ne reste pas collée en haut. */
+    .etapes { position: static; }
+    .etapes ol { padding: 8px 12px; flex-wrap: wrap; gap: 4px; }
+    .etapes button { padding: 5px 8px; font-size: 14px; }
+    .etape-bloc { padding: 14px 16px; }
     header h1 { font-size: 19px; }
     #panneau > summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; }
     #panneau > summary .ouvrir { display: inline; color: var(--accent); font-size: 14px; }
@@ -277,15 +301,28 @@
 </head>
 <body>
 <header>
-  <h1>Offres d'emploi et de stage en informatique au Québec</h1>
-  <p>{{NOMBRE}} · collecte du {{DATE}}{{NOUVEAUTES}} · Guichet-Emplois (et ses sites partenaires), Remotive, Jobicy et pages carrières d'employeurs · surtout au Québec, avec quelques offres ailleurs au Canada ou en télétravail</p>
-  <p class="creation">{{CREATION}} · relancez <code>python main.py</code> pour une nouvelle collecte, puis rafraîchissez cette page (F5)</p>
-  <div class="maj" id="maj" hidden>
-    <button type="button" id="maj-bouton" class="principal">Mettre à jour les offres</button>
-    <span id="maj-etat" aria-live="polite">Lance une nouvelle collecte (environ 20 minutes ; la progression s'affiche ici), puis recharge la page.</span>
+  <div class="tete">
+    <div>
+      <h1>Offres d'emploi et de stage en informatique au Québec</h1>
+      <p>{{NOMBRE}} · collecte du {{DATE}}{{NOUVEAUTES}}</p>
+    </div>
+    <div class="maj" id="maj" hidden>
+      <button type="button" id="maj-bouton" class="principal">Mettre à jour les offres</button>
+      <span id="maj-etat" aria-live="polite">Lance une nouvelle collecte (environ 20 minutes ; la progression s'affiche ici), puis recharge la page.</span>
+    </div>
   </div>
   <p class="creation" id="maj-aide" hidden>Pour avoir le bouton « Mettre à jour les offres » : lancez <code>python serveur.py</code>, puis ouvrez <code>http://127.0.0.1:8000</code>.</p>
 </header>
+
+<nav class="etapes" aria-label="Étapes de la recherche d'emploi">
+  <ol>
+    <li><button type="button" id="etape-offres" data-vue="liste" aria-current="step">Offres</button></li>
+    <li><button type="button" id="etape-profil" data-vue="profil">Mon profil</button></li>
+    <li><button type="button" id="etape-pourmoi" data-vue="pourmoi">Offres pour moi</button></li>
+    <li><button type="button" id="etape-candidature" data-vue="candidature">Ma candidature</button></li>
+    <li><button type="button" id="vue-suivi" data-vue="suivi">Mes candidatures</button></li>
+  </ol>
+</nav>
 
 <div class="page">
   <aside aria-labelledby="titre-filtres">
@@ -355,7 +392,6 @@
         <option value="expire">Expire bientôt</option>
         <option value="titre">Titre (A à Z)</option>
         <option value="dec">Score étudiant du DEC</option>
-        <option value="cv" id="tri-cv" hidden disabled>Correspondance avec mon CV</option>
       </select>
     </div>
     <button type="button" id="effacer">Effacer les filtres</button>
@@ -363,37 +399,79 @@
   </aside>
 
   <main>
-    <section class="bloc-cv" aria-labelledby="titre-cv">
-      <details id="panneau-cv">
-        <summary><span id="titre-cv">Comparer les offres avec mon CV</span> <span class="discret">· le CV reste sur cet ordinateur</span></summary>
-        <p class="aide">
-          Choisissez votre CV en PDF, en Word (.docx) ou en texte (.txt), ou collez son texte. Rien n'est envoyé sur Internet
-          ni enregistré : la comparaison se fait sur cet appareil, avec les mêmes règles que <code>main.py --cv</code>.
-          Un PDF est lu par le serveur local (page ouverte avec <code>Demarrer.cmd</code>).
-        </p>
-        <input type="file" id="cv-fichier" accept=".pdf,.docx,.txt,.md" aria-label="Fichier du CV">
-        <textarea id="cv-texte" placeholder="… ou collez le texte de votre CV ici" aria-label="Texte du CV"></textarea>
-        <div class="actions">
-          <button type="button" id="cv-comparer" class="principal">Comparer avec mon CV</button>
-          <button type="button" id="cv-retirer" hidden>Retirer le CV</button>
-        </div>
-        <p id="cv-message" role="status" aria-live="polite"></p>
-        <div id="cv-profil" hidden></div>
+    <section id="profil" class="bloc-cv etape-bloc" hidden aria-labelledby="titre-cv">
+      <h2 id="titre-cv">Mon profil</h2>
+      <p class="aide">
+        Choisissez votre CV en PDF, en Word (.docx) ou en texte (.txt), ou collez son texte. Rien n'est envoyé sur Internet
+        ni enregistré : l'analyse se fait sur cet appareil, avec les mêmes règles que <code>main.py --cv</code>.
+        Un PDF est lu par le serveur local (page ouverte avec <code>Demarrer.cmd</code>).
+      </p>
+      <input type="file" id="cv-fichier" accept=".pdf,.docx,.txt,.md" aria-label="Fichier du CV">
+      <textarea id="cv-texte" placeholder="… ou collez le texte de votre CV ici" aria-label="Texte du CV"></textarea>
+      <div class="actions">
+        <button type="button" id="cv-comparer" class="principal">Analyser mon CV</button>
+        <button type="button" id="cv-retirer" hidden>Retirer le CV</button>
+      </div>
+      <p id="cv-message" role="status" aria-live="polite"></p>
+      <h3 id="titre-compris" hidden>Ce que la page a compris</h3>
+      <div id="cv-profil" hidden></div>
+      <div class="actions"><button type="button" id="cv-voir" class="principal" hidden>Voir les offres pour moi</button></div>
+    </section>
+    <section id="pourmoi" class="etape-bloc" hidden aria-labelledby="titre-pourmoi">
+      <h2 id="titre-pourmoi">Offres pour moi</h2>
+      <div id="pourmoi-vide" class="vide">
+        Ajoutez d'abord votre CV dans l'étape « Mon profil » : les offres seront ensuite classées selon votre CV.
+        <div><button type="button" class="principal" data-aller="profil">Aller à Mon profil</button></div>
+      </div>
+      <p id="pourmoi-resume" hidden></p>
+      <details class="explication">
+        <summary>Comment la note sur 100 est calculée</summary>
+        <ul>
+          <li>Technologies : 55 points, selon la part des technologies de l'offre présentes dans le CV et le nombre en commun (jusqu'à 4).</li>
+          <li>Compétences générales : 25 points, selon la part des compétences de l'offre présentes dans le CV.</li>
+          <li>Niveau : 20 points si l'offre est de votre niveau ou plus bas, 5 points si elle est un niveau au-dessus.</li>
+          <li>Une offre qui liste peu d'éléments donne peu d'information : sa note est réduite (70 % avec un seul élément).</li>
+          <li>Stage : 10 points de plus si votre CV cherche un stage et que l'offre en est un.</li>
+          <li>Une offre sans technologie ni compétence listée n'est pas notée : on ne devine pas.</li>
+        </ul>
       </details>
     </section>
-    <div class="barre">
+    <section id="candidature" class="etape-bloc" hidden aria-labelledby="titre-candidature">
+      <h2 id="titre-candidature">Ma candidature</h2>
+      <div id="candidature-vide" class="vide">
+        Choisissez une offre dans « Offres » ou « Offres pour moi », puis cliquez sur « Préparer ma candidature ».
+        <div><button type="button" class="principal" data-aller="liste">Voir les offres</button></div>
+      </div>
+      <div id="candidature-contenu" hidden>
+        <div id="candidature-offre"></div>
+        <h3 id="titre-lettre">Vérifier ma lettre de motivation</h3>
+        <p class="aide">
+          Choisissez la lettre (PDF, .docx ou .txt) ou collez son texte. Elle reste sur cet ordinateur : rien n'est envoyé sur Internet ni enregistré.
+          La lettre n'est pas notée : la page repère ce qui peut être amélioré pour cette offre (mêmes règles que <code>main.py --lettre</code>).
+        </p>
+        <input type="file" id="lettre-fichier" accept=".pdf,.docx,.txt,.md" aria-label="Fichier de la lettre">
+        <textarea id="lettre-texte" placeholder="… ou collez le texte de votre lettre ici" aria-label="Texte de la lettre"></textarea>
+        <div class="actions">
+          <button type="button" id="lettre-verifier" class="principal">Vérifier la lettre</button>
+        </div>
+        <p id="lettre-message" role="status" aria-live="polite"></p>
+        <ul class="verifs" id="lettre-verifs" hidden></ul>
+        <ul id="lettre-conseils" hidden></ul>
+      </div>
+    </section>
+    <div class="barre" id="barre-offres">
       <div id="compte" aria-live="polite" data-count="0"></div>
       <div class="actions">
         <button type="button" id="copier">Copier le lien de cette recherche</button>
         <button type="button" id="exporter" class="principal">Exporter en CSV</button>
       </div>
     </div>
-    <div class="vues" role="group" aria-label="Affichage">
+    <div class="vues" id="vues" role="group" aria-label="Affichage">
       <button type="button" id="vue-liste" aria-pressed="true">Liste des offres</button>
       <button type="button" id="vue-stats" aria-pressed="false">Statistiques</button>
-      <button type="button" id="vue-suivi" aria-pressed="false">Mes candidatures</button>
     </div>
-    <section id="suivi" hidden aria-label="Suivi de mes candidatures">
+    <section id="suivi" hidden aria-labelledby="titre-suivi">
+      <h2 id="titre-suivi" class="titre-etape">Mes candidatures</h2>
       <p class="stats-intro">Les offres que vous suivez, avec leur statut et une note. Ce suivi reste dans ce navigateur, sur cet ordinateur : rien n'est envoyé. Il est gardé quand la page est recréée par une nouvelle collecte. Pensez à l'exporter de temps en temps.</p>
       <p id="suivi-message" class="erreur" role="status"></p>
       <div class="barre">
@@ -413,25 +491,6 @@
   </main>
 </div>
 
-<dialog id="dialogue-lettre" aria-labelledby="titre-lettre">
-  <div class="contenu">
-    <h2 id="titre-lettre">Vérifier ma lettre de motivation</h2>
-    <p class="offre-visee" id="lettre-offre"></p>
-    <p class="aide">
-      Choisissez la lettre (.docx ou .txt) ou collez son texte. Elle reste dans ce navigateur : rien n'est envoyé ni enregistré.
-      La lettre n'est pas notée : la page repère ce qui peut être amélioré pour cette offre (mêmes règles que <code>main.py --lettre</code>).
-    </p>
-    <input type="file" id="lettre-fichier" accept=".docx,.txt,.md" aria-label="Fichier de la lettre">
-    <textarea id="lettre-texte" placeholder="… ou collez le texte de votre lettre ici" aria-label="Texte de la lettre"></textarea>
-    <div class="actions">
-      <button type="button" id="lettre-verifier" class="principal">Vérifier la lettre</button>
-      <button type="button" id="lettre-fermer">Fermer</button>
-    </div>
-    <p id="lettre-message" role="status" aria-live="polite"></p>
-    <ul class="verifs" id="lettre-verifs" hidden></ul>
-    <ul id="lettre-conseils" hidden></ul>
-  </div>
-</dialog>
 
 <footer>
   Sources : <a href="https://www.guichetemplois.gc.ca/">Guichet-Emplois</a> (offres directes et partenaires : Jobillico, Québec emploi, Talent.com…),
@@ -440,6 +499,8 @@
   et les pages carrières publiques d'employeurs (Greenhouse, Lever).
   Régions : Répertoire des municipalités du Québec, MAMH (CC-BY 4.0).
   Les informations absentes d'une offre ne sont pas devinées. Vérifiez toujours l'offre sur le site d'origine avant de postuler.
+  Les offres sont surtout au Québec, avec quelques offres ailleurs au Canada ou en télétravail.
+  <br>{{CREATION}} · relancez <code>python main.py</code> pour une nouvelle collecte, puis rafraîchissez cette page (F5).
 </footer>
 
 <script type="application/json" id="regles">{{REGLES}}</script>
@@ -502,7 +563,9 @@
   // Lecture et écriture des filtres dans l'adresse (#region=…&techno=…) pour partager une recherche.
   function lireAdresse() {
     const params = new URLSearchParams(location.hash.slice(1));
-    vue = ["stats", "suivi"].includes(params.get("vue")) ? params.get("vue") : "liste";
+    vue = VUES.includes(params.get("vue")) ? params.get("vue") : "liste";
+    const choisie = OFFRES.find((o) => String(o.id) === params.get("offre"));
+    if (choisie) offreChoisie = choisie;
     $("masquerMasse").checked = params.get("masse") !== "1";
     for (const id of champs) {
       if (!params.has(id)) continue;
@@ -521,6 +584,7 @@
       else if (champ.value && !(id === "tri" && (champ.value === "recent" || champ.value === "cv")) && !(id === "unite" && champ.value === "année")) params.set(id, champ.value);
     }
     if (vue !== "liste") params.set("vue", vue);
+    if (vue === "candidature" && offreChoisie) params.set("offre", offreChoisie.id);
     if (!$("masquerMasse").checked) params.set("masse", "1");  // la case est cochée par défaut
     const hash = params.toString();
     history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
@@ -566,12 +630,16 @@
   // Résultats de la comparaison avec un CV (id de l'offre -> note, en commun, manque). Gardés en mémoire seulement.
   let comparaison = null;
   let profilCv = null;
+  // Offre choisie pour l'étape « Ma candidature ».
+  let offreChoisie = null;
+  // Étapes du parcours : Offres (liste ou statistiques), Mon profil, Offres pour moi, Ma candidature, Mes candidatures.
+  const VUES = ["liste", "stats", "profil", "pourmoi", "candidature", "suivi"];
   const comparateur = creerComparateur(JSON.parse(document.getElementById("regles").textContent));
 
   function trier(liste) {
     const tri = $("tri").value;
     const copie = [...liste];
-    if (tri === "cv" && comparaison) {
+    if ((vue === "pourmoi" || tri === "cv") && comparaison) {
       // Même ordre que main.py --cv : note, puis nombre de technologies en commun, puis titre.
       const cle = (o) => comparaison.get(o.id);
       copie.sort((a, b) => {
@@ -625,7 +693,7 @@
     return parties.join(" · ");
   }
 
-  function carte(o, autres = []) {
+  function carte(o, autres = [], dansCandidature = false) {
     const art = element("article");
     art.dataset.id = o.id;
     const h3 = element("h3");
@@ -753,10 +821,12 @@
     const origine = lienSur(o.lienOrigine, o.aDescription ? `Annonce d'origine (${o.sites[0]})` : `Lire l'offre complète sur ${o.sites[0]}`);
     if (origine && !o.aDescription) origine.classList.add("important");
     if (origine) liens.append(origine);
-    const boutonLettre = element("button", "lien-bouton", "Vérifier ma lettre pour cette offre");
-    boutonLettre.type = "button";
-    boutonLettre.addEventListener("click", () => ouvrirLettre(o));
-    liens.append(boutonLettre);
+    if (!dansCandidature) {
+      const boutonCandidature = element("button", "lien-bouton", "Préparer ma candidature");
+      boutonCandidature.type = "button";
+      boutonCandidature.addEventListener("click", () => choisirOffre(o));
+      liens.append(boutonCandidature);
+    }
     if (liens.children.length) art.append(liens);
     return art;
   }
@@ -958,7 +1028,8 @@
 
   function changerVue(nouvelle) {
     vue = nouvelle;
-    mettreAJour(false);
+    mettreAJour(true);
+    window.scrollTo(0, 0);
   }
 
   // ---- Suivi de mes candidatures (interface_suivi.js) : gardé dans ce navigateur seulement ----
@@ -1071,7 +1142,17 @@
 
   function mettreAJour(retourDebut) {
     if (retourDebut) affichees = PAR_PAGE;
-    resultatsCourants = trier(filtrer());
+    const pourMoi = vue === "pourmoi";
+    // « Offres pour moi » : seulement les offres encore ouvertes que le CV permet de noter.
+    // Les autres sont comptées (en offres, comme la liste) pour le dire à l'utilisateur.
+    let filtrees = filtrer(), nonNotees = 0, expirees = 0;
+    if (pourMoi && comparaison) {
+      const ouvertes = filtrees.filter((o) => !(joursAvant(o.expire) < 0));
+      expirees = regrouper(filtrees).length - regrouper(ouvertes).length;
+      filtrees = ouvertes.filter((o) => comparaison.has(o.id));
+      nonNotees = regrouper(ouvertes).length - regrouper(filtrees).length;
+    }
+    resultatsCourants = trier(filtrees);
     const cartes = regrouper(resultatsCourants);
     const compte = $("compte");
     compte.dataset.count = cartes.length;
@@ -1084,13 +1165,34 @@
       compte.append(element("small", "annonces", ` · ${ANNONCES_MASSE} annonces d'annonceurs de masse masquées`));
     }
     const statistiques = vue === "stats", candidatures = vue === "suivi";
+    const offres = vue === "liste" || statistiques;
+    const avecListe = vue === "liste" || (pourMoi && comparaison !== null);
+    for (const bouton of document.querySelectorAll(".etapes button")) {
+      const actif = bouton.dataset.vue === vue || (bouton.dataset.vue === "liste" && statistiques);
+      if (actif) bouton.setAttribute("aria-current", "step"); else bouton.removeAttribute("aria-current");
+    }
+    document.querySelector(".page").classList.toggle("sans-filtres", !(offres || avecListe));
     $("vue-liste").setAttribute("aria-pressed", String(vue === "liste"));
     $("vue-stats").setAttribute("aria-pressed", String(statistiques));
-    $("vue-suivi").setAttribute("aria-pressed", String(candidatures));
+    $("vues").hidden = !offres;
+    $("barre-offres").hidden = !(offres || avecListe);
     $("stats").hidden = !statistiques;
     $("suivi").hidden = !candidatures;
+    $("profil").hidden = vue !== "profil";
+    $("pourmoi").hidden = !pourMoi;
+    $("candidature").hidden = vue !== "candidature";
     $("populaires").hidden = vue !== "liste";
-    $("liste").hidden = vue !== "liste";
+    $("liste").hidden = !avecListe;
+    $("plus").hidden = true;
+    if (pourMoi) {
+      $("pourmoi-vide").hidden = comparaison !== null;
+      $("pourmoi-resume").hidden = comparaison === null;
+      $("pourmoi-resume").textContent = comparaison === null ? "" :
+        `Classées selon votre CV, de la meilleure note à la plus basse. Pas montrées ici : ${nonNotees} offre${nonNotees > 1 ? "s" : ""} sans technologie ni compétence listée (impossible à noter) et ${expirees} offre${expirees > 1 ? "s" : ""} expirée${expirees > 1 ? "s" : ""}. Les filtres s'appliquent aussi ici.`;
+      if (comparaison === null) { ecrireAdresse(); return; }
+    }
+    if (vue === "profil") { ecrireAdresse(); return; }
+    if (vue === "candidature") { afficherCandidature(); ecrireAdresse(); return; }
     if (candidatures) {
       // Toutes les offres suivies, même hors filtres et même disparues de la collecte.
       afficherSuivi();
@@ -1191,7 +1293,6 @@
       ligne("Expérience", exp),
       ligne("Langues", p.langues.join(", ") || "non précisées"),
       ligne("Cherche un stage", p.chercheStage ? "oui" : "non"),
-      ligne("Offres comparées", `${resultats.length}, et ${sansInfo} sans technologie ni compétence listée`),
     ];
     if (p.chercheStage) {
       const stages = resultats.map((r, i) => [i + 1, r]).filter(([, r]) => r.offre.stage);
@@ -1210,9 +1311,10 @@
       const { resultats, sansInfo } = comparateur.classer(profilCv, OFFRES);
       comparaison = new Map(resultats.map((r) => [r.offre.id, r]));
       afficherProfil(profilCv, resultats, sansInfo);
-      $("tri-cv").hidden = false; $("tri-cv").disabled = false; $("tri").value = "cv";
-      $("cv-retirer").hidden = false;
-      messageCv("Les offres sont classées selon votre CV. La note vient de règles simples : lisez toujours l'offre complète.");
+      if (fichier) { $("cv-texte").value = texte; $("cv-fichier").value = ""; } // le texte lu peut ensuite être corrigé
+      $("cv-retirer").hidden = false; $("cv-voir").hidden = false; $("titre-compris").hidden = false;
+      $("etape-profil").classList.add("fait");
+      messageCv("Vérifiez ce que la page a compris. S'il manque quelque chose, corrigez le texte ci-dessus et cliquez de nouveau sur « Analyser mon CV ».");
       mettreAJour(true);
     } catch (erreur) {
       messageCv(erreur.message, true);
@@ -1224,32 +1326,45 @@
     $("cv-fichier").value = ""; $("cv-texte").value = "";
     $("cv-profil").hidden = true; $("cv-profil").replaceChildren();
     if ($("tri").value === "cv") $("tri").value = "recent";
-    $("tri-cv").hidden = true; $("tri-cv").disabled = true;
-    $("cv-retirer").hidden = true;
+    $("cv-retirer").hidden = true; $("cv-voir").hidden = true; $("titre-compris").hidden = true;
+    $("etape-profil").classList.remove("fait");
     messageCv("CV retiré.");
     mettreAJour(true);
   }
 
   $("cv-comparer").addEventListener("click", comparerCv);
+  $("cv-voir").addEventListener("click", () => changerVue("pourmoi"));
   $("cv-retirer").addEventListener("click", retirerCv);
 
   // --- Vérification d'une lettre de motivation -----------------------------------
   const reglesLettre = JSON.parse(document.getElementById("regles").textContent);
   const verificateur = creerVerificateurLettre(reglesLettre);
   const { motsMin, motsMax } = reglesLettre.lettre;
-  let offreLettre = null;
+  // Offre affichée dans « Ma candidature » : quand elle change, les résultats de la lettre sont effacés.
+  let offreAffichee = null;
 
   function messageLettre(texte, erreur) {
     $("lettre-message").textContent = texte;
     $("lettre-message").className = erreur ? "erreur" : "";
   }
 
-  function ouvrirLettre(o) {
-    offreLettre = o;
-    $("lettre-offre").textContent = `Offre : ${o.titre} · ${o.employeur || "employeur non précisé"}`;
-    $("lettre-verifs").hidden = true; $("lettre-conseils").hidden = true;
-    messageLettre("");
-    $("dialogue-lettre").showModal(); // la lettre déjà collée est gardée pour essayer une autre offre
+  function choisirOffre(o) {
+    offreChoisie = o;
+    changerVue("candidature");
+  }
+
+  function afficherCandidature() {
+    const o = offreChoisie;
+    $("candidature-vide").hidden = o !== null;
+    $("candidature-contenu").hidden = o === null;
+    if (!o) return;
+    $("candidature-offre").replaceChildren(carte(o, [], true));
+    if (offreAffichee !== o) {
+      // La lettre déjà collée est gardée pour essayer une autre offre.
+      offreAffichee = o;
+      $("lettre-verifs").hidden = true; $("lettre-conseils").hidden = true;
+      messageLettre("");
+    }
   }
 
   async function verifierLettre() {
@@ -1258,8 +1373,8 @@
       const texte = fichier ? await lireFichierCv(fichier) : $("lettre-texte").value;
       if (!texte.trim()) { messageLettre("Choisissez un fichier ou collez le texte de la lettre.", true); return; }
       if (fichier) { $("lettre-texte").value = texte; $("lettre-fichier").value = ""; } // on peut ensuite retoucher le texte
-      const v = verificateur.verifier(texte, offreLettre);
-      const conseils = verificateur.suggestions(v, offreLettre, profilCv ? profilCv.technos : null);
+      const v = verificateur.verifier(texte, offreChoisie);
+      const conseils = verificateur.suggestions(v, offreChoisie, profilCv ? profilCv.technos : null);
       const point = (ok, texteOk, texteNon) => element("li", ok ? "ok" : "a-revoir", ok ? texteOk : texteNon);
       const verifs = [
         point(!v.zones.length, "Aucune zone à remplir oubliée", `Zones à remplir oubliées : ${v.zones.join(", ")}`),
@@ -1282,7 +1397,6 @@
   }
 
   $("lettre-verifier").addEventListener("click", verifierLettre);
-  $("lettre-fermer").addEventListener("click", () => $("dialogue-lettre").close());
   $("lettre-fichier").addEventListener("change", () => messageLettre(""));
 
   // Sur téléphone, les filtres sont repliés au départ pour voir tout de suite les offres.
@@ -1320,7 +1434,7 @@
   }
   $("effacer").addEventListener("click", () => {
     for (const id of champs) { const c = $(id); if (c.type === "checkbox") c.checked = false; else c.value = ""; }
-    $("tri").value = comparaison ? "cv" : "recent"; $("unite").value = "année"; $("masquerMasse").checked = true;
+    $("tri").value = "recent"; $("unite").value = "année"; $("masquerMasse").checked = true;
     remplirVilles();
     mettreAJour(true);
   });
@@ -1328,7 +1442,12 @@
   $("exporter").addEventListener("click", exporterCsv);
   $("vue-liste").addEventListener("click", () => changerVue("liste"));
   $("vue-stats").addEventListener("click", () => changerVue("stats"));
-  $("vue-suivi").addEventListener("click", () => changerVue("suivi"));
+  for (const bouton of document.querySelectorAll(".etapes button")) {
+    bouton.addEventListener("click", () => changerVue(bouton.dataset.vue));
+  }
+  for (const bouton of document.querySelectorAll("[data-aller]")) {
+    bouton.addEventListener("click", () => changerVue(bouton.dataset.aller));
+  }
   $("suivi-exporter").addEventListener("click", exporterSuivi);
   majCompteSuivi();
   $("copier").addEventListener("click", async () => {

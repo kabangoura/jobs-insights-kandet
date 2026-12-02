@@ -756,6 +756,17 @@ La page ne sait pas lire un PDF sans bibliothèque : elle envoie le fichier au s
 
 `cv-exemple.pdf` est `cv-exemple.txt` imprimé en PDF : les deux donnent exactement le même profil. Tests : `test_cv_pdf.py` (lecture, serveur, phrase coupée) et deux CV de plus dans le test de parité Python/JavaScript ; les deux défauts font échouer les tests avec l'ancien code.
 
+### La page en parcours de 5 étapes (2 décembre)
+
+Pour le projet final, la page suit maintenant les étapes d'une recherche d'emploi, dans une barre en haut : **1. Offres** (liste, filtres et statistiques), **2. Mon profil** (CV en PDF, Word ou texte, et ce que la page en a compris ; le texte lu reste modifiable pour corriger), **3. Offres pour moi** (offres classées selon le CV, avec l'explication de la note), **4. Ma candidature** (l'offre choisie avec « Préparer ma candidature », et la vérification de la lettre, qui était avant dans une fenêtre), **5. Mes candidatures** (le suivi). L'adresse garde l'étape et l'offre choisie (`#vue=candidature&offre=…`). Chaque étape vide dit quoi faire, avec un bouton vers la bonne étape. L'en-tête est plus court : les sources et la date de création sont passées au bas de la page.
+
+Vérifié dans Edge en jouant tout le parcours (CV d'exemple, offres pour moi, candidature, lettre d'exemple), au téléphone et en mode sombre. Deux défauts trouvés et corrigés :
+
+1. La meilleure note (95/100) allait à une offre **expirée**. « Offres pour moi » ne montre plus les offres expirées, et le dit.
+2. Les nombres ne concordaient pas : le profil parlait de 571 offres comparées et 1 542 sans information, en comptant les annonces masquées de l'annonceur de masse. Maintenant, tout est compté en offres, comme la liste : 243 classées + 52 impossibles à noter + 46 expirées = les 341 offres de l'étape 1.
+
+Au téléphone, les 5 étapes passent sur deux lignes au lieu de sortir de l'écran. Tests : `test_parcours.py` (ordre des étapes, messages des étapes vides, explication de la note, lettre dans l'étape 4).
+
 ### Ce que les données montrent (17 novembre)
 
 - **Salaire médian** (valeur basse de la fourchette) : 70 000 $ par année (111 offres), 36 $ de l'heure (68 offres).
