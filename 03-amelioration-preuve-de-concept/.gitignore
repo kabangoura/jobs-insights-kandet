@@ -10,6 +10,8 @@ rapport-candidature*.md
 rapport-lettre*.md
 *.docx
 *.pdf
+# Exception : CV fictif d'exemple (cv-exemple.txt imprimé en PDF), pour les tests
+!cv-exemple.pdf
 remotive-cache.json
 cache/
 __pycache__/

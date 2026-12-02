@@ -4,7 +4,8 @@
 // Comparaison d'un CV avec les offres, dans le navigateur.
 // Même calcul que candidature.py ; les expressions viennent de competences.py (REGLES).
 function creerComparateur(REGLES) {
-  const simple = (t) => String(t || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // NFKD comme texte.normalize() en Python : la ligature « ﬁ » d'un PDF devient « fi ».
+  const simple = (t) => String(t || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
   const technos = REGLES.technologies.map(([nom, src]) => [nom, new RegExp(src, "iu")]);
   const competences = REGLES.competences.map(([nom, src]) => [nom, new RegExp(src, "u")]);
   const expDescription = new RegExp(REGLES.experienceDescription, "u");

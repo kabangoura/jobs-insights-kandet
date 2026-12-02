@@ -745,6 +745,17 @@ Et une panne : deux expirations de délai pendant la lecture des 112 pages. Une 
 
 Les tests (`test_annonceurs_masse.py`, `test_guichet_reprise.py` et `test_guichet.py`) échouent avec l'ancien code.
 
+### CV en PDF (2 décembre)
+
+Essai d'abord, avec un CV fictif en PDF (imprimé par Edge) et le même en Word : le texte des deux sort en entier, accents compris, avec `pypdf`. Deux différences trouvées :
+
+1. **Ligatures.** Le PDF écrit « fi » avec une seule lettre spéciale (« Proﬁl »). Python la décomposait déjà (NFKD), mais pas la page (NFD) : dans la page, « ﬁnissante » n'était pas reconnu. Corrigé : NFKD dans la page aussi, et NFKC à la lecture du PDF.
+2. **Phrases coupées.** Un PDF coupe les phrases en lignes : « À la recherche » / « d'un stage ». La règle « cherche… stage » s'arrêtait au saut de ligne, donc le CV en PDF disait « ne cherche pas de stage » et le même CV en Word, « cherche un stage ». La règle s'arrête maintenant au point seulement.
+
+La page ne sait pas lire un PDF sans bibliothèque : elle envoie le fichier au serveur local (`serveur.py`, adresse `/api/texte-pdf`), qui renvoie le texte sans rien enregistrer. Le fichier ne quitte pas l'ordinateur. Page ouverte d'un double-clic (sans serveur) : un message demande d'utiliser `Demarrer.cmd` ou un .docx. Un PDF sans texte (CV numérisé) donne un message clair au lieu d'un profil vide. `main.py --cv` lit aussi les PDF.
+
+`cv-exemple.pdf` est `cv-exemple.txt` imprimé en PDF : les deux donnent exactement le même profil. Tests : `test_cv_pdf.py` (lecture, serveur, phrase coupée) et deux CV de plus dans le test de parité Python/JavaScript ; les deux défauts font échouer les tests avec l'ancien code.
+
 ### Ce que les données montrent (17 novembre)
 
 - **Salaire médian** (valeur basse de la fourchette) : 70 000 $ par année (111 offres), 36 $ de l'heure (68 offres).

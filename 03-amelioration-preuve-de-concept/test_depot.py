@@ -31,6 +31,8 @@ class DepotTests(unittest.TestCase):
     def test_fictional_examples_stay_in_the_repository(self) -> None:
         self.assertFalse(self.ignored("03-amelioration-preuve-de-concept/cv-exemple.txt"))
         self.assertFalse(self.ignored("03-amelioration-preuve-de-concept/lettre-exemple.txt"))
+        self.assertFalse(self.ignored("03-amelioration-preuve-de-concept/cv-exemple.pdf"))
+        self.assertTrue(self.ignored("03-amelioration-preuve-de-concept/autre-cv.pdf"))
 
 
 if __name__ == "__main__":

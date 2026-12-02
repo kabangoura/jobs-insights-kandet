@@ -365,13 +365,13 @@
   <main>
     <section class="bloc-cv" aria-labelledby="titre-cv">
       <details id="panneau-cv">
-        <summary><span id="titre-cv">Comparer les offres avec mon CV</span> <span class="discret">· le CV reste dans ce navigateur</span></summary>
+        <summary><span id="titre-cv">Comparer les offres avec mon CV</span> <span class="discret">· le CV reste sur cet ordinateur</span></summary>
         <p class="aide">
-          Choisissez votre CV en Word (.docx) ou en texte (.txt), ou collez son texte. Rien n'est envoyé ni enregistré :
-          la comparaison se fait sur cet appareil, avec les mêmes règles que <code>main.py --cv</code>.
-          Pour un PDF, enregistrez d'abord le CV en .docx depuis Word.
+          Choisissez votre CV en PDF, en Word (.docx) ou en texte (.txt), ou collez son texte. Rien n'est envoyé sur Internet
+          ni enregistré : la comparaison se fait sur cet appareil, avec les mêmes règles que <code>main.py --cv</code>.
+          Un PDF est lu par le serveur local (page ouverte avec <code>Demarrer.cmd</code>).
         </p>
-        <input type="file" id="cv-fichier" accept=".docx,.txt,.md" aria-label="Fichier du CV">
+        <input type="file" id="cv-fichier" accept=".pdf,.docx,.txt,.md" aria-label="Fichier du CV">
         <textarea id="cv-texte" placeholder="… ou collez le texte de votre CV ici" aria-label="Texte du CV"></textarea>
         <div class="actions">
           <button type="button" id="cv-comparer" class="principal">Comparer avec mon CV</button>
@@ -1159,7 +1159,26 @@
       try { return new TextDecoder("utf-8", { fatal: true }).decode(octets); }
       catch { return new TextDecoder("windows-1252").decode(octets); } // fichier enregistré en ANSI
     }
-    throw new Error("Format non pris en charge. Enregistrez le document en .docx (Word) ou en .txt.");
+    if (nom.endsWith(".pdf")) return lirePdf(fichier);
+    throw new Error("Format non pris en charge. Enregistrez le document en PDF, en .docx (Word) ou en .txt.");
+  }
+
+  // Le navigateur ne lit pas un PDF seul : serveur.py le lit avec pypdf, sur cet ordinateur.
+  async function lirePdf(fichier) {
+    if (!location.protocol.startsWith("http")) {
+      throw new Error("Pour lire un PDF, ouvrez la page avec Demarrer.cmd (serveur local). Sinon, enregistrez le CV en .docx depuis Word.");
+    }
+    let reponse;
+    try {
+      reponse = await fetch("/api/texte-pdf", {
+        method: "POST", headers: { "X-Jobs-Insights": "1", "Content-Type": "application/pdf" }, body: fichier,
+      });
+    } catch {
+      throw new Error("Le serveur local ne répond pas. Relancez Demarrer.cmd, ou enregistrez le CV en .docx.");
+    }
+    const donnees = await reponse.json().catch(() => ({}));
+    if (!reponse.ok) throw new Error(donnees.erreur || "Le PDF n'a pas pu être lu.");
+    return donnees.texte;
   }
 
   function afficherProfil(p, resultats, sansInfo) {

@@ -56,6 +56,10 @@ CVS = {
                   "réseaux informatiques, Microsoft 365. Français.",
     "senior": "Développeur, minimum de 6 ans d'expérience en C#, .NET, SQL Server et Java.",
     "vide": "Personne motivée et curieuse.",
+    # Texte tiré d'un PDF : ligature « ﬁ » et phrase coupée en fin de ligne.
+    "pdf": "Proﬁl : ﬁnissant au DEC. À la recherche\nd'un stage en développement Web. Python, SQL, Git. Français.",
+    # Ici, seule « ﬁnissante » (avec la ligature) dit que la personne est étudiante.
+    "pdf-ligature": "Proﬁl : ﬁnissante au DEC en informatique. Python, SQL, Git, React. Français.",
 }
 
 LETTRES = {

@@ -85,10 +85,10 @@ class ReadCvTests(unittest.TestCase):
 
     def test_unreadable_files_give_a_clear_message(self) -> None:
         with TemporaryDirectory() as folder:
-            pdf = Path(folder) / "cv.pdf"
-            pdf.write_bytes(b"%PDF-1.4")
+            odt = Path(folder) / "cv.odt"
+            odt.write_bytes(b"PK")
             with self.assertRaisesRegex(ValueError, "Enregistrez le document en .docx"):
-                read_cv(pdf)
+                read_cv(odt)
             fake = Path(folder) / "faux.docx"
             fake.write_text("pas un fichier Word", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "pas un fichier Word"):
@@ -249,14 +249,14 @@ class MainCvTests(CollecteSimulee, unittest.TestCase):
         self.assertIn("Stages dans le classement : n° 1 Software Engineer Intern", text)
         self.assertIn("# Offres les plus proches de mon CV", report)
 
-    def test_pdf_cv_stops_with_a_clear_message(self) -> None:
+    def test_unreadable_pdf_cv_stops_with_a_clear_message(self) -> None:
         with TemporaryDirectory() as folder:
             result_path = self.collect_into(folder)
             pdf = Path(folder) / "cv.pdf"
             pdf.write_bytes(b"%PDF-1.4")
             with self.assertRaises(SystemExit) as error:
                 self.run_offline("--depuis", str(result_path), "--cv", str(pdf))
-        self.assertIn("Enregistrez le document en .docx", str(error.exception))
+        self.assertIn("cv.pdf n'est pas un PDF lisible", str(error.exception))
 
 
 if __name__ == "__main__":

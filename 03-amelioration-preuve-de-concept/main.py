@@ -131,7 +131,7 @@ def build_parser() -> argparse.ArgumentParser:
     filtres.add_argument("--employeur", default="", help="Partie du nom de l'employeur.")
 
     cv = parser.add_argument_group("aide à la candidature (le CV reste sur l'ordinateur)")
-    cv.add_argument("--cv", type=Path, help="CV en .docx ou .txt : classe les offres affichées selon ce CV.")
+    cv.add_argument("--cv", type=Path, help="CV en .pdf, .docx ou .txt : classe les offres affichées selon ce CV.")
     cv.add_argument("--nb-offres", type=int, default=10, help="Nombre d'offres à montrer avec --cv ou --score-dec (défaut : 10).")
     cv.add_argument("--nouveautes", action="store_true",
                     help="Résumé des nouvelles offres depuis la collecte précédente : nouveaux stages, offres proches "
@@ -146,7 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Écrire le classement et les suggestions dans un fichier (défaut : rapport-candidature.md).",
     )
 
-    cv.add_argument("--lettre", type=Path, help="Lettre de motivation (.docx ou .txt) à vérifier pour l'offre --offre.")
+    cv.add_argument("--lettre", type=Path, help="Lettre de motivation (.pdf, .docx ou .txt) à vérifier pour l'offre --offre.")
     cv.add_argument(
         "--offre",
         default="",

@@ -8,6 +8,10 @@ l'interdit. Ce serveur sert la page et, quand on clique sur « Mettre à jour »
 `python main.py --nouveautes` (nouvelle collecte, page recréée, résumé des nouveautés).
 La page affiche l'avancement, puis se recharge à la fin.
 
+Il lit aussi le texte d'un CV en PDF pour la page (POST /api/texte-pdf) : le navigateur
+ne sait pas lire un PDF sans bibliothèque. Le texte est renvoyé à la page, sans être
+enregistré ; la comparaison avec les offres reste faite dans la page.
+
 Sécurité :
 - le serveur écoute seulement sur 127.0.0.1 (cet ordinateur), jamais sur le réseau ;
 - l'en-tête Host doit être 127.0.0.1 ou localhost (protection contre le « DNS rebinding ») ;
@@ -30,6 +34,8 @@ from pathlib import Path
 import subprocess
 import sys
 import threading
+
+from candidature import MAX_PDF_BYTES, read_pdf
 
 DOSSIER = Path(__file__).resolve().parent
 PAGE = DOSSIER / "offres.html"
@@ -119,11 +125,28 @@ def creer_gestionnaire(collecte: Collecte, page: Path) -> type[BaseHTTPRequestHa
         def do_POST(self) -> None:  # noqa: N802
             if not self._hote_permis() or self.headers.get(EN_TETE) != "1":
                 return self._json(HTTPStatus.FORBIDDEN, {"erreur": "demande refusée"})
+            if self.path == "/api/texte-pdf":
+                return self._texte_pdf()
             if self.path != "/api/mise-a-jour":
                 return self._json(HTTPStatus.NOT_FOUND, {"erreur": "introuvable"})
             if not collecte.lancer():
                 return self._json(HTTPStatus.CONFLICT, {"erreur": "une collecte est déjà en cours"})
             self._json(HTTPStatus.ACCEPTED, collecte.etat())
+
+        def _texte_pdf(self) -> None:
+            """Texte d'un CV en PDF envoyé par la page. Rien n'est écrit sur le disque ni dans le journal."""
+            try:
+                taille = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                taille = -1
+            if not 0 < taille <= MAX_PDF_BYTES:
+                return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE if taille > 0 else HTTPStatus.BAD_REQUEST,
+                                  {"erreur": "Le fichier est vide ou trop gros (10 Mo au plus)."})
+            try:
+                texte = read_pdf(self.rfile.read(taille), "Ce PDF")
+            except ValueError as erreur:
+                return self._json(HTTPStatus.UNPROCESSABLE_ENTITY, {"erreur": str(erreur)})
+            self._json(HTTPStatus.OK, {"texte": texte})
 
         def log_message(self, format: str, *args: object) -> None:
             pass  # pas de ligne par requête : la page interroge l'état toutes les 2 s

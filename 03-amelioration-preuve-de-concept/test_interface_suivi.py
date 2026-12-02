@@ -120,13 +120,16 @@ class PageTests(unittest.TestCase):
         self.assertNotIn("{{", page)
 
     def test_nothing_is_sent(self) -> None:
-        # Le suivi, le CV et la lettre restent dans le navigateur. Les seules requêtes de la page
-        # vont au serveur local (serveur.py, bouton « Mettre à jour ») et n'envoient aucune donnée.
+        # Le suivi, le CV et la lettre restent sur cet ordinateur. Les seules requêtes de la page
+        # vont au serveur local (serveur.py), avec des adresses relatives : rien ne part sur Internet.
+        # Une seule envoie des données : le CV en PDF, que le serveur local lit sans l'enregistrer.
         template = TEMPLATE_FILE.read_text(encoding="utf-8") + SUIVI_SCRIPT_FILE.read_text(encoding="utf-8")
-        for forbidden in ("XMLHttpRequest", "sendBeacon", "WebSocket", "body:"):
+        for forbidden in ("XMLHttpRequest", "sendBeacon", "WebSocket"):
             self.assertNotIn(forbidden, template)
         calls = re.findall(r"fetch\(([^,)]*)", template)
-        self.assertEqual(sorted(set(calls)), ['"/api/etat"', '"/api/mise-a-jour"'])
+        self.assertEqual(sorted(set(calls)), ['"/api/etat"', '"/api/mise-a-jour"', '"/api/texte-pdf"'])
+        envois = re.findall(r'fetch\("([^"]+)"[^)]*body:', template)
+        self.assertEqual((envois, template.count("body:")), (["/api/texte-pdf"], 1))
 
 
 if __name__ == "__main__":

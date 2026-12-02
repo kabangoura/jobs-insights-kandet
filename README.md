@@ -7,7 +7,7 @@ Mon travail :
 - les enrichir et les rechercher dans une page Web ;
 - comparer un CV et une lettre de motivation avec les offres.
 
-Python 3.12 ou plus récent suffit : **rien à installer**.
+Python 3.12 ou plus récent suffit. Une seule bibliothèque est à installer, pour lire un CV en PDF : `pip install pypdf` (le reste fonctionne sans).
 
 ## Essayer en 3 commandes
 

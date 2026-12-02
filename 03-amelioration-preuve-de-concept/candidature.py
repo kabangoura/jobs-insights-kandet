@@ -3,7 +3,7 @@
 Tout se fait sur l'ordinateur, avec des règles simples et expliquées :
 le CV n'est envoyé à aucun service extérieur.
 
-1. read_cv() lit un CV en .txt, .md ou .docx (Word).
+1. read_cv() lit un CV en .txt, .md, .docx (Word) ou .pdf (avec la bibliothèque pypdf).
 2. build_profile() en tire les technologies, compétences, années d'expérience,
    niveau et langues, avec les mêmes règles que pour les offres (competences.py).
 3. match_offer() donne à chaque offre une note sur 100 et les raisons de cette note.
@@ -25,8 +25,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date
+import io
 from pathlib import Path
 import re
+import unicodedata
 import zipfile
 from xml.etree import ElementTree
 
@@ -38,7 +40,9 @@ from texte import clean, normalize
 LEVEL_RANK = {"débutant": 0, "intermédiaire": 1, "avancé": 2}
 WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 STUDENT_PATTERN = re.compile(r"\b(?:etudiant|etudiante|finissant|finissante|stage|stagiaire|intern|internship)\b")
-STAGE_WANTED_PATTERN = re.compile(r"\b(?:recherche|cherche|disponible pour|looking for)\b[^.\n]{0,40}\b(?:stage|internship)\b")
+# Le saut de ligne est permis : un PDF coupe les phrases en lignes (« À la recherche » / « d'un stage »).
+STAGE_WANTED_PATTERN = re.compile(r"\b(?:recherche|cherche|disponible pour|looking for)\b[^.]{0,40}\b(?:stage|internship)\b")
+MAX_PDF_BYTES = 10_000_000
 LANGUAGE_WORDS = {"Français": r"\bfrancais\b|\bfrench\b", "Anglais": r"\banglais\b|\benglish\b"}
 POINTS_TECHNOLOGIES = 55
 POINTS_SKILLS = 25
@@ -51,7 +55,7 @@ FULL_INFORMATION = 4
 # --- Lecture du CV -------------------------------------------------------------
 
 def read_cv(path: Path) -> str:
-    """Texte d'un CV en .txt, .md ou .docx. Les autres formats sont refusés avec un message clair."""
+    """Texte d'un CV en .txt, .md, .docx ou .pdf. Les autres formats sont refusés avec un message clair."""
     suffix = path.suffix.lower()
     if suffix in {".txt", ".md"}:
         raw = path.read_bytes()
@@ -61,10 +65,37 @@ def read_cv(path: Path) -> str:
             return raw.decode("cp1252")  # fichier enregistré par le Bloc-notes en ANSI
     if suffix == ".docx":
         return _read_docx(path)
+    if suffix == ".pdf":
+        return read_pdf(path.read_bytes(), path.name)
     raise ValueError(
         f"Format {suffix or 'inconnu'} non pris en charge. "
-        "Enregistrez le document en .docx (Word) ou en .txt, puis relancez."
+        "Enregistrez le document en .docx (Word), en .pdf ou en .txt, puis relancez."
     )
+
+
+def read_pdf(data: bytes, name: str = "Le PDF") -> str:
+    """Texte d'un PDF, lu sur cet ordinateur avec pypdf (pip install pypdf).
+
+    Les ligatures d'imprimerie (« ﬁ », « ﬂ ») sont remplacées par leurs lettres (NFKC) :
+    sinon « Proﬁl » ne serait pas reconnu comme « Profil ». Un PDF fait d'images
+    (CV numérisé) ne contient pas de texte : on le dit au lieu de deviner.
+    """
+    if len(data) > MAX_PDF_BYTES:
+        raise ValueError(f"{name} est trop gros (plus de 10 Mo) pour un CV.")
+    try:
+        from pypdf import PdfReader
+        from pypdf.errors import PdfReadError
+    except ImportError as error:
+        raise ValueError("Pour lire un PDF, installez pypdf : pip install pypdf (ou enregistrez le CV en .docx).") from error
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    except (PdfReadError, ValueError, KeyError, TypeError) as error:
+        raise ValueError(f"{name} n'est pas un PDF lisible.") from error
+    text = unicodedata.normalize("NFKC", text)
+    if not text.strip():
+        raise ValueError(f"{name} ne contient pas de texte (document numérisé ?). Enregistrez le CV en .docx depuis Word.")
+    return text
 
 
 def _read_docx(path: Path) -> str:
