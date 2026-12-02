@@ -49,6 +49,8 @@ python -m unittest discover -p "test_*.py" -v
 | [`02-preuve-de-concept-scraping/`](02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) | Livrable 2 : premier prototype (Guichet-Emplois et Remotive) et son compte rendu |
 | [`03-amelioration-preuve-de-concept/`](03-amelioration-preuve-de-concept/note-livrable-3.md) | Livrable 3 et suite : le projet actuel, sa [note](03-amelioration-preuve-de-concept/note-livrable-3.md) et son [plan de travail](03-amelioration-preuve-de-concept/plan.md) |
 | [`format-commun/`](format-commun/README.md) | Mes offres converties au format commun de la classe (modèle `JobOffer` de Gregory). Dossier à part |
+| [`docs/`](docs/plan-projet-final.md) | Projet final : [consignes](docs/consignes-projet-final-420-SV2-OQ.pdf) et [plan de travail](docs/plan-projet-final.md) |
+| `personnel/` | Mon CV et ma lettre pour les essais. Dossier ignoré par Git : rien n'y est publié |
 
 ## Sources et règles
 

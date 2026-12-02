@@ -9,6 +9,9 @@ donnees-ouvertes.json
 cache/
 
 # CV, lettres et rapports personnels : ne jamais les publier
+personnel/
 *.docx
 *.pdf
 rapport-*.md
+# Seule exception : les consignes du projet final (document du cours, pas une donnée personnelle)
+!docs/consignes-projet-final-420-SV2-OQ.pdf
