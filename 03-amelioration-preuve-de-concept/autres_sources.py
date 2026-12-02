@@ -19,6 +19,7 @@ Chaque réponse est gardée une heure dans le cache : relancer la collecte (ou c
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -58,8 +59,13 @@ CANADA_WORDS = QUEBEC_WORDS + ("canada", "toronto", "ottawa", "vancouver", "calg
 
 
 def _cached_json(url: str, cache_dir: Path, fetch: Callable[[str, str], bytes], now: float) -> object:
-    """Réponse JSON, réutilisée pendant une heure."""
-    name = re.sub(r"[^a-z0-9]+", "-", url.lower()).strip("-")[:120] + ".json"
+    """Réponse JSON, réutilisée pendant une heure.
+
+    Nom de fichier court (empreinte de l'adresse) : le 30 novembre 2026, sur un poste du collège,
+    les noms longs donnaient des chemins de 299 caractères. Windows refuse plus de 260 caractères,
+    et les 13 sources ont échoué avec « No such file or directory ».
+    """
+    name = hashlib.sha1(url.encode("utf-8")).hexdigest()[:16] + ".json"
     path = cache_dir / name
     if path.exists():
         cached = json.loads(path.read_text(encoding="utf-8"))

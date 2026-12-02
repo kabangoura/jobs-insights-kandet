@@ -50,7 +50,7 @@ Les six étapes des consignes avec mon CV et ma lettre (dans `personnel/` seulem
 README d'application, relecture du français, diapositives selon le plan imposé, scénario de démonstration avec une solution de secours sans Internet. Version finale gelée le 15 au soir.
 
 ## 3. Décisions en attente
-- Sources : Welcome to the Jungle, Adzuna (clé), question à l'enseignant.
+- Sources : réglé. Les cinq sources sont dans l'inventaire de la classe (voir [sources.md](sources.md)). Welcome to the Jungle est écarté (conditions d'utilisation) ; Adzuna n'est pas nécessaire.
 - Format de mon CV (PDF ou Word).
 - IA : règles explicables sans service externe (proposé) ou service en ligne.
 - Renommage du dossier de l'application.

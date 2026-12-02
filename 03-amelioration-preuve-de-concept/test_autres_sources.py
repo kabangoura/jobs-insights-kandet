@@ -94,6 +94,13 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(len(self.pauses), 3)  # une pause entre deux appels (4 appels)
         self.assertTrue(all(seconds >= 1 for seconds in self.pauses))  # Jobicy : au plus 1 requête par seconde
 
+    def test_cache_file_names_are_short(self) -> None:
+        # Poste du collège (30 novembre 2026) : chemins de 299 caractères, refusés par Windows (260 au plus).
+        self.collect()
+        names = [path.name for path in (Path(self.folder.name) / "cache").iterdir()]
+        self.assertEqual(len(names), 3)  # Jobicy, Levio, Osedea (Panne est en erreur)
+        self.assertTrue(all(len(name) <= 21 for name in names), names)
+
     def test_answers_are_reused_for_one_hour(self) -> None:
         self.collect()
         first = len(self.calls)
