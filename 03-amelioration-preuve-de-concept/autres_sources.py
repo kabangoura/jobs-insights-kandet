@@ -29,7 +29,7 @@ from typing import Callable
 from analyse import classify_stage
 from collecte import fetch_url
 from modele import SourceRecord
-from texte import normalize, plain_text
+from texte import normalize, plain_text, readable_text
 
 JOBICY_URL = "https://jobicy.com/api/v2/remote-jobs?count=100&geo=canada"
 GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{jeton}/jobs?content=true"
@@ -142,7 +142,7 @@ def parse_jobicy(payload: dict) -> list[SourceRecord]:
         records.append(_record(
             "Jobicy", "Jobicy", str(job.get("id") or job.get("url")), str(job.get("url") or ""),
             str(job.get("jobTitle") or ""), str(job.get("companyName") or ""), str(job.get("jobGeo") or ""),
-            str(job.get("pubDate") or "")[:10], plain_text(str(job.get("jobDescription") or "")), job_type,
+            str(job.get("pubDate") or "")[:10], readable_text(str(job.get("jobDescription") or "")), job_type,
             ", ".join(industries), remote=True,
             raw={key: job.get(key) for key in ("jobLevel", "jobGeo", "jobIndustry", "annualSalaryMin",
                                                "annualSalaryMax", "salaryCurrency")},
@@ -160,8 +160,8 @@ def parse_greenhouse(payload: dict, employer: str) -> list[SourceRecord]:
         title, location = str(job.get("title") or ""), str((job.get("location") or {}).get("name") or "")
         if not _keep(title, location):
             continue
-        # « content » est du HTML échappé (&lt;p&gt;...) : plain_text le décode deux fois.
-        description = plain_text(plain_text(str(job.get("content") or "")))
+        # « content » est du HTML échappé (&lt;p&gt;...) : on le décode deux fois.
+        description = readable_text(readable_text(str(job.get("content") or "")))
         records.append(_record(
             "Greenhouse", employer, str(job.get("id")), str(job.get("absolute_url") or ""), title, employer,
             location, str(job.get("first_published") or job.get("updated_at") or "")[:10], description,
@@ -180,10 +180,10 @@ def parse_lever(payload: list, employer: str) -> list[SourceRecord]:
         created = job.get("createdAt")
         published = datetime.fromtimestamp(created / 1000, timezone.utc).date().isoformat() if isinstance(created, (int, float)) else ""
         parts = [str(job.get("descriptionPlain") or "")]
-        parts += [f"{item.get('text', '')} : {plain_text(str(item.get('content', '')))}" for item in job.get("lists") or []]
+        parts += [f"{item.get('text', '')} :\n{readable_text(str(item.get('content', '')))}" for item in job.get("lists") or []]
         records.append(_record(
             "Lever", employer, str(job.get("id")), str(job.get("hostedUrl") or ""), title, employer, location,
-            published, " ".join(part for part in parts if part).strip(), str(categories.get("commitment") or ""),
+            published, "\n".join(part.strip() for part in parts if part.strip()), str(categories.get("commitment") or ""),
             str(categories.get("team") or ""),
             remote="remote" in normalize(location),
             mode={"remote": "Télétravail", "hybrid": "Hybride", "onsite": "Sur place"}.get(str(job.get("workplaceType") or ""), ""),

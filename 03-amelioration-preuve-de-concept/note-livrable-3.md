@@ -767,6 +767,16 @@ Vérifié dans Edge en jouant tout le parcours (CV d'exemple, offres pour moi, c
 
 Au téléphone, les 5 étapes passent sur deux lignes au lieu de sortir de l'écran. Tests : `test_parcours.py` (ordre des étapes, messages des étapes vides, explication de la note, lettre dans l'étape 4).
 
+### Fiche détaillée, filtres repliables et clavier (2 décembre)
+
+**Fiche détaillée.** « Plus de détails » devient « Fiche détaillée » : la description complète, puis les études, l'expérience, les langues, les compétences et la date d'expiration. Elle est ouverte d'office dans « Ma candidature ». Essai d'abord : 308 offres ont une description (1,3 Mo en tout, 4 000 caractères en médiane), la page passe de 2,7 à 4,1 Mo, ce qui va pour une page locale (`offres.html` n'est pas publié, donc rien n'est republié). Mais presque toutes les descriptions étaient un seul bloc : la lecture du HTML (`plain_text`) collait tous les paragraphes. Nouvelle fonction `readable_text` : une ligne par paragraphe, « • » pour un élément de liste. Elle sert aux descriptions de Greenhouse, Lever, Jobicy, Remotive et des partenaires du Guichet-Emplois. Vérifié sur les vraies réponses en cache, ancienne et nouvelle lecture : 1 516 fiches du Guichet-Emplois et 6 annonces de Remotive avec exactement les mêmes technologies, compétences, années, stages et langues ; sur 185 annonces des autres sources, seuls 13 salaires de Greenhouse s'écrivent sans espaces autour du tiret, avec les mêmes montants. Dans la page, les lignes vides sont ignorées (texte de Lever) et une ligne courte qui finit par « : » devient un intertitre.
+
+**Filtres repliables** sur grand écran aussi (avant, seulement au téléphone). Le titre dit combien de filtres sont actifs (« 2 actifs · afficher ») pour qu'un filtre caché ne passe pas inaperçu ; repliés, la colonne rétrécit.
+
+**Clavier.** Vérifié dans Edge, dans les six vues : tout ce qui est cliquable est atteignable avec Tab (boutons, liens, cases, « summary »), et le contour du focus est visible. Un défaut trouvé : après « Préparer ma candidature » ou un changement d'étape, le focus repartait du début de la page. Il va maintenant sur le titre de l'étape ouverte.
+
+Tests : `test_description.py` (7 tests).
+
 ### Ce que les données montrent (17 novembre)
 
 - **Salaire médian** (valeur basse de la fourchette) : 70 000 $ par année (111 offres), 36 $ de l'heure (68 offres).

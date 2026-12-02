@@ -100,6 +100,9 @@ def offer_to_row(offer: AggregatedOffer, number: int) -> dict[str, object]:
         "publiee": offer.published_at,
         "expire": offer.expires_at,
         "resume": offer.summary,
+        # Texte complet pour la fiche détaillée : un paragraphe par ligne, « • » pour une liste.
+        # La page reste sur cet ordinateur (offres.html n'est pas publié) : rien n'est republié.
+        "description": offer.description,
         "etudes": offer.education,
         "langues": offer.languages,  # langues demandées pour le poste
         "langue": announcement_language(f"{offer.original_title or offer.title} {offer.description}"),  # langue de l'annonce

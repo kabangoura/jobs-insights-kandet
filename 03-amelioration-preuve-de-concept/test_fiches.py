@@ -72,7 +72,7 @@ class ParseJobPostingTests(unittest.TestCase):
 
         self.assertEqual(
             details.description,
-            "Poste offert Vous ferez partie d?une organisation en croissance.",
+            "Poste offert\nVous ferez partie d?une organisation en croissance.",  # un paragraphe par ligne
         )
         self.assertNotIn("<", details.description)
 

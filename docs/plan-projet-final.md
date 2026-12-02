@@ -35,7 +35,7 @@ Principe de travail, gardé depuis le début du projet : pour chaque ajout, **es
 ### Lot 2 — Interface en parcours (3 au 8 décembre)
 Cinq étapes visibles : **Offres** (avec une fiche détaillée), **Mon profil** (CV importé ou saisi, ce que le programme a compris), **Offres pour moi** (classement expliqué), **Ma candidature** (lot 3), **Mes candidatures** (suivi et statistiques). Plus de lisibilité : en-tête allégé, filtres repliables, états vides et messages d'erreur clairs, vérification au téléphone, en mode sombre et au clavier.
 
-Avancement (2 décembre) : CV en PDF ✅ ; cinq étapes, états vides, en-tête allégé, téléphone et mode sombre ✅. Reste : fiche détaillée d'une offre, filtres repliables sur grand écran, vérification au clavier.
+Avancement (2 décembre) : CV en PDF ✅ ; cinq étapes, états vides, en-tête allégé, téléphone et mode sombre ✅. Fiche détaillée, filtres repliables et clavier ✅ (2 décembre) : lot 2 terminé.
 
 ### Lot 3 — Aide à la candidature (5 au 10 décembre)
 - CV : points forts, manques, modifications concrètes, et une version adaptée à l'offre (même contenu, réorganisé), sans jamais ajouter une compétence, une expérience ou un diplôme absent du CV.

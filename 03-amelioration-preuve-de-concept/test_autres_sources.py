@@ -35,7 +35,7 @@ class ParseTests(unittest.TestCase):
         records = parse_jobicy(JOBICY)
         self.assertEqual([r.title for r in records], ["Backend Developer"])
         self.assertEqual((records[0].source, records[0].url), ("Jobicy", "https://jobicy.com/jobs/1-dev"))
-        self.assertEqual(records[0].description, "Build APIs in Python .")
+        self.assertEqual(records[0].description, "Build APIs in Python.")
         self.assertEqual((records[0].work_mode, records[0].published_at), ("Télétravail", "2026-11-20"))
 
     def test_greenhouse_keeps_it_jobs_in_canada(self) -> None:
@@ -48,7 +48,7 @@ class ParseTests(unittest.TestCase):
     def test_lever(self) -> None:
         records = parse_lever(LEVER, "Osedea")
         self.assertEqual([r.title for r in records], ["Développeur.euse fullstack"])
-        self.assertIn("Exigences : 3 ans", records[0].description)
+        self.assertIn("Exigences :\n• 3 ans", records[0].description)  # liste gardée, une ligne par élément
         self.assertEqual((records[0].job_type, records[0].city), ("Full-time", "Montréal"))
 
     def test_place_never_guesses(self) -> None:

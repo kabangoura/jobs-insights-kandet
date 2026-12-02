@@ -19,7 +19,7 @@ import time
 from collecte import fetch_url
 from guichet import GUICHET_DELAY_SECONDS
 from modele import SourceRecord
-from texte import clean, plain_text
+from texte import clean, plain_text, readable_text
 
 
 START_DATE_PATTERN = re.compile(r"Débute\s+dès\s+le\s*(\d{4}-\d{2}-\d{2})")
@@ -151,9 +151,9 @@ def _description_text(raw: str) -> str:
     Après décodage des entités, il reste des balises <p>, <strong>... dans le
     texte : on les retire une deuxième fois.
     """
-    text = plain_text(raw) if "<" in raw and ">" in raw else raw
-    # Il peut rester des entités encodées deux fois, comme « &amp; ».
-    return clean(html_module.unescape(text))
+    text = readable_text(raw) if "<" in raw and ">" in raw else clean(raw)
+    # Il peut rester des entités encodées deux fois, comme « &amp; ». Les paragraphes sont gardés (une ligne chacun).
+    return "\n".join(clean(html_module.unescape(line)) for line in text.split("\n"))
 
 
 def parse_job_posting(html: str) -> JobPostingDetails:

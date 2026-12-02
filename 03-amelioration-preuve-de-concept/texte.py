@@ -38,6 +38,40 @@ def plain_text(value: str) -> str:
     return clean(" ".join(parser.parts))
 
 
+# Balises qui commencent un nouveau bloc : on y met un saut de ligne pour garder les paragraphes.
+BLOCK_TAGS = {"p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "section", "blockquote"}
+
+
+class _ReadableExtractor(_TextExtractor):
+    def handle_data(self, data: str) -> None:
+        # Dans le HTML, un retour de ligne dans le texte n'est qu'une espace : seules les balises font des blocs.
+        self.parts.append(data.replace("\r", " ").replace("\n", " "))
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in BLOCK_TAGS:
+            self.parts.append("\n")
+        if tag == "li":
+            self.parts.append("• ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in BLOCK_TAGS:
+            self.parts.append("\n")
+
+
+def readable_text(value: str) -> str:
+    """Comme plain_text, mais garde les paragraphes et les listes (une ligne par bloc, « • » pour un élément de liste).
+
+    Sert aux descriptions affichées dans la fiche d'une offre : 4 000 caractères d'un seul bloc
+    sont illisibles. Les règles (technologies, stages…) lisent ce texte comme avant : un saut
+    de ligne est une espace pour elles.
+    """
+    parser = _ReadableExtractor()
+    parser.feed(value)
+    parser.close()
+    lines = (" ".join(line.split()) for line in "".join(parser.parts).split("\n"))
+    return "\n".join(line for line in lines if line and line != "•")
+
+
 def normalize(value: str) -> str:
     """Minuscules sans accents, pour comparer des textes."""
     decomposed = unicodedata.normalize("NFKD", value.casefold())

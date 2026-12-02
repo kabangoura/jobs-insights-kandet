@@ -112,10 +112,13 @@
     box-shadow: var(--ombre);
   }
   .page > * { min-width: 0; } /* évite que le contenu dépasse sur petit écran */
-  #panneau > summary { list-style: none; cursor: default; display: block; margin-bottom: 12px; }
+  #panneau > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   #panneau > summary::-webkit-details-marker { display: none; }
   #panneau > summary h2 { font-size: 15px; margin: 0; display: inline; color: var(--texte); }
-  #panneau > summary .ouvrir { display: none; }
+  #panneau > summary .ouvrir { color: var(--accent); font-size: 13.5px; text-align: right; }
+  #panneau[open] > summary { margin-bottom: 12px; }
+  /* Filtres repliés sur grand écran : la colonne rétrécit et les offres prennent la place. */
+  .page:has(#panneau:not([open])) { grid-template-columns: 190px 1fr; }
   .champ { margin-bottom: 12px; }
   .champ label, .champ .titre-champ { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
   input[type="search"], input[type="number"], select {
@@ -196,6 +199,10 @@
   details dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 0; }
   details dt { color: var(--doux); }
   details dd { margin: 0; }
+  .fiche .description { margin: 8px 0 4px; max-width: 75ch; line-height: 1.5; }
+  .fiche .description p { margin: 0 0 8px; }
+  .fiche .description ul, .fiche > ul { margin: 0 0 8px; padding-left: 20px; }
+  .fiche h4 { margin: 12px 0 4px; font-size: 14px; }
   .sans-description { margin: 8px 0 0; font-size: 14px; color: var(--orange); background: var(--orange-fond); padding: 6px 10px; border-radius: 6px; }
   .liens a.important { font-weight: 600; }
   /* Onglet Statistiques */
@@ -291,9 +298,6 @@
     .etapes button { padding: 5px 8px; font-size: 14px; }
     .etape-bloc { padding: 14px 16px; }
     header h1 { font-size: 19px; }
-    #panneau > summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; }
-    #panneau > summary .ouvrir { display: inline; color: var(--accent); font-size: 14px; }
-    #panneau[open] > summary { margin-bottom: 12px; }
     .barre { flex-direction: column; align-items: stretch; }
     .actions > button { flex: 1; }
   }
@@ -400,7 +404,7 @@
 
   <main>
     <section id="profil" class="bloc-cv etape-bloc" hidden aria-labelledby="titre-cv">
-      <h2 id="titre-cv">Mon profil</h2>
+      <h2 id="titre-cv" tabindex="-1">Mon profil</h2>
       <p class="aide">
         Choisissez votre CV en PDF, en Word (.docx) ou en texte (.txt), ou collez son texte. Rien n'est envoyé sur Internet
         ni enregistré : l'analyse se fait sur cet appareil, avec les mêmes règles que <code>main.py --cv</code>.
@@ -418,7 +422,7 @@
       <div class="actions"><button type="button" id="cv-voir" class="principal" hidden>Voir les offres pour moi</button></div>
     </section>
     <section id="pourmoi" class="etape-bloc" hidden aria-labelledby="titre-pourmoi">
-      <h2 id="titre-pourmoi">Offres pour moi</h2>
+      <h2 id="titre-pourmoi" tabindex="-1">Offres pour moi</h2>
       <div id="pourmoi-vide" class="vide">
         Ajoutez d'abord votre CV dans l'étape « Mon profil » : les offres seront ensuite classées selon votre CV.
         <div><button type="button" class="principal" data-aller="profil">Aller à Mon profil</button></div>
@@ -437,7 +441,7 @@
       </details>
     </section>
     <section id="candidature" class="etape-bloc" hidden aria-labelledby="titre-candidature">
-      <h2 id="titre-candidature">Ma candidature</h2>
+      <h2 id="titre-candidature" tabindex="-1">Ma candidature</h2>
       <div id="candidature-vide" class="vide">
         Choisissez une offre dans « Offres » ou « Offres pour moi », puis cliquez sur « Préparer ma candidature ».
         <div><button type="button" class="principal" data-aller="liste">Voir les offres</button></div>
@@ -471,7 +475,7 @@
       <button type="button" id="vue-stats" aria-pressed="false">Statistiques</button>
     </div>
     <section id="suivi" hidden aria-labelledby="titre-suivi">
-      <h2 id="titre-suivi" class="titre-etape">Mes candidatures</h2>
+      <h2 id="titre-suivi" class="titre-etape" tabindex="-1">Mes candidatures</h2>
       <p class="stats-intro">Les offres que vous suivez, avec leur statut et une note. Ce suivi reste dans ce navigateur, sur cet ordinateur : rien n'est envoyé. Il est gardé quand la page est recréée par une nouvelle collecte. Pensez à l'exporter de temps en temps.</p>
       <p id="suivi-message" class="erreur" role="status"></p>
       <div class="barre">
@@ -576,7 +580,13 @@
     }
   }
 
+  function majEtatPanneau() {
+    const actifs = champs.filter((id) => id !== "tri" && id !== "unite" && ($(id).type === "checkbox" ? $(id).checked : $(id).value !== "")).length;
+    $("etat-filtres").textContent = (actifs ? `${actifs} actif${actifs > 1 ? "s" : ""} · ` : "") + ($("panneau").open ? "masquer" : "afficher");
+  }
+
   function ecrireAdresse() {
+    majEtatPanneau();
     const params = new URLSearchParams();
     for (const id of champs) {
       const champ = $(id);
@@ -693,6 +703,26 @@
     return parties.join(" · ");
   }
 
+  // Description d'une offre : une ligne par paragraphe ; les lignes « • … » qui se suivent forment une liste.
+  // Une ligne courte qui finit par « : » est un intertitre (« Responsabilités : »). Texte seulement (textContent).
+  function texteDescription(description) {
+    const bloc = element("div", "description");
+    let liste = null;
+    for (const brute of description.split("\n")) {
+      const ligne = brute.trim();
+      if (!ligne) continue; // ligne vide (texte de Lever) : pas de paragraphe vide
+      if (ligne.startsWith("• ")) {
+        if (!liste) { liste = element("ul"); bloc.append(liste); }
+        liste.append(element("li", "", ligne.slice(2)));
+        continue;
+      }
+      liste = null;
+      const intertitre = ligne.length <= 80 && /:\s*$/.test(ligne);
+      bloc.append(element(intertitre ? "h4" : "p", "", ligne));
+    }
+    return bloc;
+  }
+
   function carte(o, autres = [], dansCandidature = false) {
     const art = element("article");
     art.dataset.id = o.id;
@@ -777,12 +807,21 @@
     const details = [["Études", o.etudes], ["Expérience", o.experience], ["Langues", o.langues.join(", ")],
       ["Compétences", o.competences.join(", ")], ["Expire le", o.expire ? dateLisible(o.expire) : ""], ["Publiée par", o.sites.join(", ")]]
       .filter(([, v]) => v);
-    if (details.length) {
-      const d = element("details");
-      d.append(element("summary", "", "Plus de détails"));
+    // Fiche détaillée : la description complète (paragraphes et listes gardés), sinon les tâches, puis les autres champs.
+    if (details.length || o.description || o.taches.length) {
+      const d = element("details", "fiche");
+      d.open = dansCandidature;
+      d.append(element("summary", "", "Fiche détaillée"));
+      if (o.description) d.append(texteDescription(o.description));
+      else if (o.taches.length) {
+        d.append(element("h4", "", "Tâches"));
+        const ul = element("ul");
+        ul.append(...o.taches.map((t) => element("li", "", t)));
+        d.append(ul);
+      }
       const dl = element("dl");
       for (const [nom, valeur] of details) { dl.append(element("dt", "", nom)); dl.append(element("dd", "", valeur)); }
-      d.append(dl);
+      if (details.length) d.append(dl);
       art.append(d);
     }
 
@@ -1030,6 +1069,9 @@
     vue = nouvelle;
     mettreAJour(true);
     window.scrollTo(0, 0);
+    // Au clavier ou avec un lecteur d'écran, on arrive sur le titre de l'étape ouverte (sinon le focus repart du début).
+    const titre = { profil: "titre-cv", pourmoi: "titre-pourmoi", candidature: "titre-candidature", suivi: "titre-suivi" }[nouvelle];
+    if (titre) $(titre).focus({ preventScroll: true });
   }
 
   // ---- Suivi de mes candidatures (interface_suivi.js) : gardé dans ce navigateur seulement ----
@@ -1402,11 +1444,10 @@
   // Sur téléphone, les filtres sont repliés au départ pour voir tout de suite les offres.
   const petitEcran = window.matchMedia("(max-width: 860px)");
   const panneau = $("panneau");
-  const majEtatPanneau = () => { $("etat-filtres").textContent = panneau.open ? "masquer" : "afficher"; };
   if (petitEcran.matches) panneau.open = false;
+  // Les filtres se replient aussi sur grand écran. Le titre dit combien de filtres sont actifs :
+  // un filtre caché ne doit pas passer inaperçu.
   panneau.addEventListener("toggle", majEtatPanneau);
-  // Sur grand écran, le panneau reste toujours ouvert.
-  panneau.querySelector("summary").addEventListener("click", (e) => { if (!petitEcran.matches) e.preventDefault(); });
   majEtatPanneau();
 
   // Remplissage des listes à partir des offres réellement présentes.

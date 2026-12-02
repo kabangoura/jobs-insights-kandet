@@ -19,7 +19,7 @@ class RemotiveTests(unittest.TestCase):
     def test_canada_filter(self) -> None:
         jobs = parse_remotive_payload(REMOTIVE_PAYLOAD, location_filter=True)
         self.assertEqual(len(jobs), 1)
-        self.assertEqual(jobs[0].description, "Build tools with Python .")
+        self.assertEqual(jobs[0].description, "Build tools with Python.")
         self.assertEqual(jobs[0].stage_status, "confirmed_stage")
         self.assertEqual(jobs[0].origin_site, "Remotive")
         self.assertNotIn("description", jobs[0].source_data)

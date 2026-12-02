@@ -9,7 +9,7 @@ from pathlib import Path
 from analyse import classify_stage
 from collecte import fetch_url
 from modele import SourceRecord
-from texte import normalize, plain_text
+from texte import normalize, plain_text, readable_text
 
 
 REMOTIVE_API_URL = "https://remotive.com/api/remote-jobs"
@@ -54,7 +54,7 @@ def parse_remotive_payload(
 
         title = str(raw_job.get("title") or "")
         job_type = str(raw_job.get("job_type") or "")
-        description = plain_text(str(raw_job.get("description") or ""))
+        description = readable_text(str(raw_job.get("description") or ""))
         raw_tags = raw_job.get("tags")
         tags = [str(tag) for tag in raw_tags] if isinstance(raw_tags, list) else []
         stage_status, stage_signals = classify_stage(title, job_type, description)
