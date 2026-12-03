@@ -8,6 +8,7 @@ from fixtures import FIXTURE_PAGE, make_article, make_page
 from guichet import (
     CNP_CODES_TI,
     GUICHET_DELAY_SECONDS,
+    PAGE_MARGIN,
     build_search_url,
     fetch_guichet,
     parse_search_page,
@@ -160,6 +161,32 @@ class FetchGuichetTests(unittest.TestCase):
             records, _summary = fetch_guichet()
 
         self.assertEqual(len(records), 50)
+
+    def test_repeated_pages_do_not_stop_the_search_when_the_total_is_known(self) -> None:
+        # Cas réel du 2 décembre 2026 : trois pages répétées (annonceur de masse) au milieu,
+        # puis les offres des autres employeurs à la fin. Il faut lire jusqu'à la dernière page.
+        first, second, last = self.pages([25, 25, 25], total=75)
+        with (
+            patch("guichet.fetch_url", side_effect=[first, second, second, second, second, last]) as fetch,
+            patch("guichet.time.sleep"),
+        ):
+            records, summary = fetch_guichet()
+
+        self.assertEqual(len(records), 75)
+        self.assertEqual(fetch.call_count, 6)
+        self.assertEqual(summary["error"], "")
+
+    def test_known_total_still_stops_after_the_last_planned_page(self) -> None:
+        # Total de 50 (2 pages) : le site répète la même page ; arrêt à la page 2 + marge de 5.
+        page = self.pages([25], total=50)[0]
+        with (
+            patch("guichet.fetch_url", side_effect=[page] * 20) as fetch,
+            patch("guichet.time.sleep"),
+        ):
+            records, _summary = fetch_guichet()
+
+        self.assertEqual(len(records), 25)
+        self.assertEqual(fetch.call_count, 2 + PAGE_MARGIN)
 
 
 if __name__ == "__main__":

@@ -217,14 +217,16 @@ def fetch_guichet(
 ) -> tuple[list[SourceRecord], dict[str, object]]:
     """Parcourt toutes les pages de résultats d'une recherche, sans plafond.
 
-    Arrêt quand une page est vide, quand PAGES_WITHOUT_NEW pages de suite ne contiennent
-    que des offres déjà vues, quand le total annoncé est atteint, ou après la dernière page
-    prévue (+ PAGE_MARGIN par sécurité).
+    Arrêt quand une page est vide, quand le total annoncé est atteint, ou après la dernière
+    page prévue (+ PAGE_MARGIN par sécurité). Si le site n'annonce pas de total, arrêt aussi
+    quand PAGES_WITHOUT_NEW pages de suite ne contiennent que des offres déjà vues.
 
     Essai du 1er décembre 2026 (2 734 offres annoncées, 112 pages) : l'ordre des résultats
     change pendant la lecture, et des pages sans nouvelle offre arrivent dès la page 33.
-    S'arrêter à la première aurait fait perdre environ 1 000 annonces. Au plus deux pages
-    de suite étaient sans nouveauté.
+    S'arrêter à la première aurait fait perdre environ 1 000 annonces.
+    Collecte du 2 décembre 2026 : trois pages répétées de l'annonceur de masse ont arrêté la
+    lecture à la page 73 sur 109 ; les pages 101 à 109 contenaient 139 offres d'autres
+    employeurs. Avec un total annoncé, les pages répétées n'arrêtent donc plus la lecture.
     """
     records: list[SourceRecord] = []
     seen_ids: set[str] = set()
@@ -263,7 +265,9 @@ def fetch_guichet(
         if not result.records:
             break
         pages_without_new = 0 if new_records else pages_without_new + 1
-        if pages_without_new >= PAGES_WITHOUT_NEW:
+        # Seulement si le total n'est pas annoncé : sinon la dernière page prévue (+ marge) suffit
+        # à arrêter, et les pages répétées ne doivent pas couper la lecture (2 décembre 2026).
+        if announced_total is None and pages_without_new >= PAGES_WITHOUT_NEW:
             break
         records.extend(new_records)
         seen_ids.update(record.source_id for record in new_records)
