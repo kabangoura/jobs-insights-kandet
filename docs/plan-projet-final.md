@@ -55,6 +55,8 @@ Les six étapes des consignes avec mon CV et ma lettre (dans `personnel/` seulem
 ### Lot 6 — Documentation, langue et présentation (12 au 15 décembre)
 README d'application, relecture du français, diapositives selon le plan imposé, scénario de démonstration avec une solution de secours sans Internet. Version finale gelée le 15 au soir.
 
+Avancement (9 décembre) : README de l'application ✅ ; diapositives selon le plan imposé (`presentation-projet-final.pptx`, 11 diapositives avec notes) ✅ ; scénario de démonstration avec solutions de secours (`scenario-demo.md`) ✅. Reste : mettre à jour la diapositive du bilan et le README après le lot 5, relecture finale du français.
+
 ## 3. Décisions en attente
 - Sources : réglé. Les cinq sources sont dans l'inventaire de la classe (voir [sources.md](sources.md)). Welcome to the Jungle est écarté (conditions d'utilisation) ; Adzuna n'est pas nécessaire.
 - Format de mon CV (PDF ou Word).

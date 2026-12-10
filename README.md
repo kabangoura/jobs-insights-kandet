@@ -12,7 +12,7 @@ C'est la suite de mon travail dans le projet de classe `jobs-insights` (livrable
 
 La page suit les étapes d'une recherche d'emploi :
 
-1. **Offres** : la liste des offres, avec 12 filtres (région, ville, technologie, niveau, stage, salaire, mode de travail, langue de l'annonce…), le tri, une fiche détaillée par offre et un onglet « Statistiques ».
+1. **Offres** : la liste des offres, avec des filtres (région, ville, technologie, niveau, stage, salaire, mode de travail, langue de l'annonce…), le tri, une fiche détaillée par offre et un onglet « Statistiques ».
 2. **Mon profil** : on dépose son CV (PDF, Word ou texte). La page affiche ce qu'elle en a compris : technologies, compétences, années d'expérience, langues, recherche de stage. Le texte reste modifiable si quelque chose manque.
 3. **Offres pour moi** : les offres sont classées selon le CV, avec une note sur 100. On voit pour chaque offre les technologies en commun et celles qui manquent.
 4. **Ma candidature** : pour l'offre choisie, la page donne
@@ -184,7 +184,7 @@ Les 333 tests tournent hors ligne, en environ 20 secondes : ils utilisent de fau
 | Dossier | Contenu |
 |---|---|
 | [`application/`](application/) | L'application : code, tests, exemples fictifs, [note de développement](application/note-livrable-3.md) et [plan de travail](application/plan.md) |
-| [`docs/`](docs/) | [Consignes](docs/consignes-projet-final-420-SV2-OQ.pdf), [plan du projet final](docs/plan-projet-final.md), [sources](docs/sources.md) |
+| [`docs/`](docs/) | [Consignes](docs/consignes-projet-final-420-SV2-OQ.pdf), [plan du projet final](docs/plan-projet-final.md), [sources](docs/sources.md), [diapositives](docs/presentation-projet-final.pptx), [scénario de démonstration](docs/scenario-demo.md) |
 | [`format-commun/`](format-commun/README.md) | Conversion des offres au format commun de la classe. À part de l'application |
 | [`livrables/`](livrables/) | [Livrable 1](livrables/01-inventaire-des-sites/sites.md) (inventaire des sites) et [livrable 2](livrables/02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) (premier prototype) |
 | `personnel/` | Mon CV et ma lettre pour les essais. Dossier ignoré par Git : rien n'y est publié |
