@@ -26,6 +26,7 @@ function creerComparateur(REGLES) {
       annees, niveau,
       langues: langues.filter(([, re]) => re.test(n)).map(([nom]) => nom),
       chercheStage: stageRecherche.test(n),
+      baccalaureat: /\bbaccalaureat\b|\bbachelor/.test(n),
     };
   }
 

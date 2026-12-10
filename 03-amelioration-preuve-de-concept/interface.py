@@ -32,6 +32,7 @@ TEMPLATE_FILE = Path(__file__).with_name("interface_modele.html")
 CV_SCRIPT_FILE = Path(__file__).with_name("interface_cv.js")
 STATS_SCRIPT_FILE = Path(__file__).with_name("interface_stats.js")
 SUIVI_SCRIPT_FILE = Path(__file__).with_name("interface_suivi.js")
+CANDIDATURE_SCRIPT_FILE = Path(__file__).with_name("interface_candidature.js")
 
 
 def browser_rules() -> dict[str, object]:
@@ -91,6 +92,7 @@ def offer_to_row(offer: AggregatedOffer, number: int) -> dict[str, object]:
         "masse": max((int(r.source_data.get("mass_poster") or 0) for r in offer.source_records), default=0),
         "niveau": offer.level,
         "experience": offer.experience,
+        "experienceMin": offer.experience_years_min,
         "technos": offer.technologies,
         "competences": offer.skills,
         "stage": STAGE_LABELS.get(offer.stage_status, ""),
@@ -172,6 +174,7 @@ def build_html(offers: list[AggregatedOffer], generated_on: str | None = None, c
         .replace("{{SCRIPT_CV}}", _script(CV_SCRIPT_FILE))
         .replace("{{SCRIPT_STATS}}", _script(STATS_SCRIPT_FILE))
         .replace("{{SCRIPT_SUIVI}}", _script(SUIVI_SCRIPT_FILE))
+        .replace("{{SCRIPT_CANDIDATURE}}", _script(CANDIDATURE_SCRIPT_FILE))
         .replace("{{HISTORIQUE}}", _json_for_html(history or []))
         .replace("{{TENDANCE}}", _json_for_html(trend or {}))
         .replace("{{DONNEES}}", _json_for_html(rows))

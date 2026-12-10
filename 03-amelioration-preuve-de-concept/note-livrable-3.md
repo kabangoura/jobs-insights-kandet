@@ -779,6 +779,22 @@ Au téléphone, les 5 étapes passent sur deux lignes au lieu de sortir de l'éc
 
 Tests : `test_description.py` (7 tests).
 
+### Aide à la candidature : CV adapté et lettre proposée (9 décembre)
+
+Dans l'étape **4. Ma candidature**, une fois le CV analysé, la page montre pour l'offre choisie :
+
+- **Mon CV et cette offre** : les points forts, ce qui est à améliorer, et les modifications proposées. Ce sont les mêmes phrases que `main.py --cv` (un test compare les deux sur 9 CV et 10 offres).
+- **CV adapté** : le même CV, réorganisé pour cette offre. Dans les compétences, ce que l'offre demande passe en premier sur chaque ligne ; le projet ou l'emploi le plus proche de l'offre passe en premier ; « Projets » passe avant « Expérience » s'il montre plus de ce que l'offre demande. Rien n'est ajouté ni enlevé : un test vérifie que le CV adapté a exactement les mêmes mots que le CV. Si les sections du CV ne sont pas reconnues, la page ne réorganise rien et le dit.
+- **Lettre proposée** : elle reprend le poste, l'employeur, la ville, les technologies demandées qui sont dans le CV, une tâche de l'offre, et un projet et un emploi du CV **cités tels quels**. Ce que la page ne peut pas savoir reste entre crochets, par exemple « [pourquoi cet employeur vous intéresse] ». Si l'annonce est en anglais, la lettre est en anglais. Le bouton « Vérifier cette lettre » la passe au vérificateur de lettre déjà en place, qui signale les zones à remplir.
+- **Téléchargement en Word (.docx)** du CV adapté et de la lettre, fabriqué dans la page, sans bibliothèque. Le fichier a été relu par Python (test) et ouvert dans Word (accents, « & », « < » et titres en gras corrects).
+
+Essai d'abord, sur trois CV fictifs (texte, PDF et Word) et une vraie offre de la collecte : sections trouvées dans les trois, mêmes mots avant et après, et les lignes coupées par le PDF sont bien recollées. Dans Edge, deux défauts trouvés et corrigés :
+
+1. **La page entière ne marchait plus.** Pour ne pas fermer la balise `<script>`, la page remplace « </ » par « <\/ » dans les scripts ; l'expression `/</g` du fichier Word devenait alors invalide. Corrigé, et un nouveau test vérifie avec Node.js que tous les scripts de la page sont du JavaScript valide.
+2. **La lettre proposée ne citait que 4 technologies sur 7**, et le vérificateur signalait donc les autres comme absentes. Elle cite maintenant toutes les technologies communes, et un exemple par section (projet et emploi).
+
+Limite : dans une lettre en anglais, les phrases citées du CV restent dans la langue du CV. Tests : `test_aide_candidature.py` (11 tests).
+
 ### Ce que les données montrent (17 novembre)
 
 - **Salaire médian** (valeur basse de la fourchette) : 70 000 $ par année (111 offres), 36 $ de l'heure (68 offres).

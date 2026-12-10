@@ -280,6 +280,16 @@
   }
   #candidature .actions { margin-top: 10px; }
   #lettre-message { font-size: 14px; margin: 8px 0 0; }
+  #candidature h3 { margin-top: 28px; }
+  #candidature h4 { margin: 14px 0 6px; font-size: 15px; }
+  .analyse { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .analyse { grid-template-columns: 1fr; } }
+  #aide-forts, #aide-ameliorer, #aide-conseils, #cv-adapte-changements { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 6px; }
+  #aide-forts li::marker { color: var(--vert); }
+  #aide-ameliorer li::marker { color: var(--orange); }
+  #candidature textarea#cv-adapte, #candidature textarea.lettre-longue { min-height: 360px; }
+  #aide-sans-cv { margin-top: 20px; }
+  #aide-message { font-size: 14px; margin: 8px 0 0; }
   #lettre-message.erreur { color: var(--rouge); }
   .verifs { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; font-size: 14px; }
   .verifs .ok::before { content: "✓ "; color: var(--vert); font-weight: 700; }
@@ -448,6 +458,41 @@
       </div>
       <div id="candidature-contenu" hidden>
         <div id="candidature-offre"></div>
+        <div id="aide-sans-cv" class="vide">
+          Analysez d'abord votre CV : la page pourra alors comparer votre CV avec cette offre, proposer un CV adapté et une lettre.
+          <div><button type="button" class="principal" data-aller="profil">Aller à Mon profil</button></div>
+        </div>
+        <div id="aide-avec-cv" hidden>
+          <h3>Mon CV et cette offre</h3>
+          <div class="analyse">
+            <div><h4>Points forts</h4><ul id="aide-forts"></ul></div>
+            <div><h4>À améliorer</h4><ul id="aide-ameliorer"></ul></div>
+          </div>
+          <h4>Modifications proposées</h4>
+          <ul id="aide-conseils"></ul>
+
+          <h3>CV adapté à cette offre</h3>
+          <p class="aide">Le CV adapté garde exactement le texte de votre CV : il est seulement réorganisé pour mettre en premier ce que l'offre demande. Rien n'est ajouté. Vous pouvez le retoucher avant de le télécharger.</p>
+          <p id="cv-adapte-raison" class="aide" hidden></p>
+          <div id="cv-adapte-bloc">
+            <ul id="cv-adapte-changements"></ul>
+            <textarea id="cv-adapte" aria-label="CV adapté à cette offre"></textarea>
+            <div class="actions">
+              <button type="button" id="cv-adapte-docx" class="principal">Télécharger en Word (.docx)</button>
+              <button type="button" id="cv-adapte-copier">Copier le texte</button>
+            </div>
+          </div>
+
+          <h3>Lettre proposée</h3>
+          <p class="aide" id="lettre-proposee-aide">La lettre reprend l'offre et ce qui est dans votre CV, sans rien inventer. Les passages [entre crochets] sont à compléter par vous : la page ne peut pas les deviner.</p>
+          <textarea id="lettre-proposee" class="lettre-longue" aria-label="Lettre proposée"></textarea>
+          <div class="actions">
+            <button type="button" id="lettre-proposee-docx" class="principal">Télécharger en Word (.docx)</button>
+            <button type="button" id="lettre-proposee-copier">Copier le texte</button>
+            <button type="button" id="lettre-proposee-verifier">Vérifier cette lettre</button>
+          </div>
+          <p id="aide-message" role="status" aria-live="polite"></p>
+        </div>
         <h3 id="titre-lettre">Vérifier ma lettre de motivation</h3>
         <p class="aide">
           Choisissez la lettre (PDF, .docx ou .txt) ou collez son texte. Elle reste sur cet ordinateur : rien n'est envoyé sur Internet ni enregistré.
@@ -514,6 +559,7 @@
 {{SCRIPT_CV}}
 {{SCRIPT_STATS}}
 {{SCRIPT_SUIVI}}
+{{SCRIPT_CANDIDATURE}}
 </script>
 <script type="application/json" id="donnees">{{DONNEES}}</script>
 <script>
@@ -640,6 +686,7 @@
   // Résultats de la comparaison avec un CV (id de l'offre -> note, en commun, manque). Gardés en mémoire seulement.
   let comparaison = null;
   let profilCv = null;
+  let texteCv = ""; // texte du CV analysé, pour le CV adapté et la lettre proposée
   // Offre choisie pour l'étape « Ma candidature ».
   let offreChoisie = null;
   // Étapes du parcours : Offres (liste ou statistiques), Mon profil, Offres pour moi, Ma candidature, Mes candidatures.
@@ -1350,6 +1397,7 @@
       const texte = fichier ? await lireFichierCv(fichier) : $("cv-texte").value;
       if (!texte.trim()) { messageCv("Choisissez un fichier ou collez le texte du CV.", true); return; }
       profilCv = comparateur.profil(texte);
+      texteCv = texte;
       const { resultats, sansInfo } = comparateur.classer(profilCv, OFFRES);
       comparaison = new Map(resultats.map((r) => [r.offre.id, r]));
       afficherProfil(profilCv, resultats, sansInfo);
@@ -1364,7 +1412,7 @@
   }
 
   function retirerCv() {
-    comparaison = null; profilCv = null;
+    comparaison = null; profilCv = null; texteCv = "";
     $("cv-fichier").value = ""; $("cv-texte").value = "";
     $("cv-profil").hidden = true; $("cv-profil").replaceChildren();
     if ($("tri").value === "cv") $("tri").value = "recent";
@@ -1407,7 +1455,85 @@
       $("lettre-verifs").hidden = true; $("lettre-conseils").hidden = true;
       messageLettre("");
     }
+    afficherAide();
   }
+
+  // --- Aide à la candidature : analyse, CV adapté, lettre proposée (interface_candidature.js) ---
+  const aide = creerAideCandidature(JSON.parse(document.getElementById("regles").textContent));
+  let aideCalculee = ""; // offre + CV déjà traités : on ne recalcule pas (et on garde les retouches)
+
+  function remplir(id, textes, vide) {
+    $(id).replaceChildren(...(textes.length ? textes : [vide]).map((t) => element("li", "", t)));
+  }
+
+  function afficherAide() {
+    const o = offreChoisie;
+    $("aide-sans-cv").hidden = profilCv !== null;
+    $("aide-avec-cv").hidden = profilCv === null;
+    if (!o || !profilCv) return;
+    const cle = o.id + "\n" + texteCv;
+    if (cle === aideCalculee) return;
+    aideCalculee = cle;
+    const r = comparaison ? comparaison.get(o.id) || null : null;
+    const analyse = aide.analyser(profilCv, r, o);
+    remplir("aide-forts", analyse.forts, "Aucun point commun repéré avec ces règles.");
+    remplir("aide-ameliorer", analyse.ameliorer, "Rien à signaler avec ces règles.");
+    remplir("aide-conseils", analyse.conseils, "Pas de modification proposée pour cette offre.");
+
+    const adapte = aide.adapterCv(texteCv, o);
+    $("cv-adapte-raison").hidden = adapte.ok;
+    $("cv-adapte-bloc").hidden = !adapte.ok;
+    if (adapte.ok) {
+      remplir("cv-adapte-changements", adapte.changements, "");
+      $("cv-adapte").value = adapte.texte;
+      $("cv-adapte").dataset.titres = JSON.stringify(adapte.titres);
+    } else {
+      $("cv-adapte-raison").textContent = adapte.raison;
+    }
+    const anglais = o.langue === "Anglais";
+    $("lettre-proposee").value = aide.lettre(texteCv, profilCv, r, o, { anglais });
+    $("lettre-proposee-aide").textContent = "La lettre reprend l'offre et ce qui est dans votre CV, sans rien inventer. "
+      + "Les passages [entre crochets] sont à compléter par vous : la page ne peut pas les deviner."
+      + (anglais ? " L'annonce est en anglais : la lettre est donc proposée en anglais." : "");
+    messageAide("");
+  }
+
+  function messageAide(texte) { $("aide-message").textContent = texte; }
+
+  function nomFichier(debut) {
+    const o = offreChoisie;
+    const base = `${debut} ${o.employeur || ""} ${o.titre}`.normalize("NFKD").replace(/\p{M}/gu, "")
+      .replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 60);
+    return base + ".docx";
+  }
+
+  function telechargerDocx(texte, titres, nom) {
+    const blob = new Blob([fichierDocx(texte, titres)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nom;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    messageAide(`Fichier « ${nom} » téléchargé.`);
+  }
+
+  async function copierTexte(texte) {
+    try { await navigator.clipboard.writeText(texte); messageAide("Texte copié."); }
+    catch { messageAide("La copie n'est pas permise ici : sélectionnez le texte et faites Ctrl+C."); }
+  }
+
+  $("cv-adapte-docx").addEventListener("click", () =>
+    telechargerDocx($("cv-adapte").value, JSON.parse($("cv-adapte").dataset.titres || "[]"), nomFichier("cv")));
+  $("cv-adapte-copier").addEventListener("click", () => copierTexte($("cv-adapte").value));
+  $("lettre-proposee-docx").addEventListener("click", () =>
+    telechargerDocx($("lettre-proposee").value, [], nomFichier("lettre")));
+  $("lettre-proposee-copier").addEventListener("click", () => copierTexte($("lettre-proposee").value));
+  $("lettre-proposee-verifier").addEventListener("click", () => {
+    $("lettre-fichier").value = "";
+    $("lettre-texte").value = $("lettre-proposee").value;
+    verifierLettre();
+    $("titre-lettre").scrollIntoView({ block: "start" });
+  });
 
   async function verifierLettre() {
     try {

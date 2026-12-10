@@ -111,7 +111,7 @@ const sortie = {};
 for (const [nom, texte] of Object.entries(donnees.cvs)) {
   const p = c.profil(texte);
   const { resultats, sansInfo } = c.classer(p, donnees.offres);
-  sortie[nom] = { profil: [p.technos, p.competences, p.annees, p.niveau, p.langues, p.chercheStage],
+  sortie[nom] = { profil: [p.technos, p.competences, p.annees, p.niveau, p.langues, p.chercheStage, p.baccalaureat],
                   classement: resultats.map((r) => [r.offre.id, r.note]), sansInfo };
 }
 console.log(JSON.stringify(sortie));
@@ -137,7 +137,7 @@ console.log(JSON.stringify(sortie));
                 expected = [[OFFERS.index(match.offer) + 1, match.score] for match in matches]
                 self.assertEqual(
                     javascript[name]["profil"],
-                    [profile.technologies, profile.skills, profile.years, profile.level, profile.languages, profile.wants_stage],
+                    [profile.technologies, profile.skills, profile.years, profile.level, profile.languages, profile.wants_stage, profile.has_bachelor],
                 )
                 self.assertEqual(javascript[name]["classement"], expected)
                 self.assertEqual(javascript[name]["sansInfo"], without_information)

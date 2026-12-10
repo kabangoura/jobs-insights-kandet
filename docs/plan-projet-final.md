@@ -37,10 +37,12 @@ Cinq étapes visibles : **Offres** (avec une fiche détaillée), **Mon profil** 
 
 Avancement (2 décembre) : CV en PDF ✅ ; cinq étapes, états vides, en-tête allégé, téléphone et mode sombre ✅. Fiche détaillée, filtres repliables et clavier ✅ (2 décembre) : lot 2 terminé.
 
-### Lot 3 — Aide à la candidature (5 au 10 décembre)
+### Lot 3 — Aide à la candidature (5 au 10 décembre) ✅
 - CV : points forts, manques, modifications concrètes, et une version adaptée à l'offre (même contenu, réorganisé), sans jamais ajouter une compétence, une expérience ou un diplôme absent du CV.
 - Lettre : vérification d'une lettre existante, et une lettre proposée à partir du CV et de l'offre, avec des passages à compléter quand l'information manque.
 - Téléchargement en Word (.docx).
+
+Avancement (9 décembre) : analyse, CV adapté, lettre proposée (français, ou anglais si l'annonce est en anglais) et fichier Word ✅ : lot 3 terminé.
 
 ### Lot 4 — Application unifiée (9 au 12 décembre)
 Renommer le dossier de l'application, ranger les livrables 1 et 2 à part, tout le parcours dans l'application, et revoir la stabilité (source en panne, CV vide ou illisible, première collecte).
