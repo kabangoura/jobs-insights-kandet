@@ -11,7 +11,7 @@ Les consignes demandent **au moins cinq sources distinctes étudiées dans le pr
 | 5 | **Lever** (pages carrières d'employeurs) | [Rayan](https://github.com/chergreg/jobs-insights/blob/main/equipe/rayan/01-inventaire-des-sites/sites.md) et l'[inventaire de la classe](https://github.com/chergreg/jobs-insights/blob/main/livrables/01-inventaire-des-sites/inventaire.md) | API publique JSON (`api.lever.co`), 3 employeurs | La documentation de Lever dit : « These jobs may be scraped by third parties » ; cache d'une heure |
 | + | **Données ouvertes du Guichet-Emplois** (tendance sur 12 mois) | [Rayan](https://github.com/chergreg/jobs-insights/blob/main/equipe/rayan/01-inventaire-des-sites/sites.md) | Fichiers CSV mensuels d'open.canada.ca, lus en continu | Licence du gouvernement ouvert – Canada, citée dans la page |
 
-Les employeurs de Greenhouse et de Lever sont dans [`pages_carrieres.json`](../03-amelioration-preuve-de-concept/pages_carrieres.json). On peut en ajouter sans toucher au code.
+Les employeurs de Greenhouse et de Lever sont dans [`pages_carrieres.json`](../application/pages_carrieres.json). On peut en ajouter sans toucher au code.
 
 Chaque offre garde sa provenance : la source, le site d'origine (par exemple Jobillico pour une offre lue sur le Guichet-Emplois) et le lien vers l'offre originale.
 
@@ -26,7 +26,7 @@ Chaque offre garde sa provenance : la source, le site d'origine (par exemple Job
 | Remotive | 6 |
 | **Total** | **2 113 annonces ; 349 sans l'annonceur de masse** |
 
-Depuis la fin novembre, le Guichet-Emplois annonce environ 2 700 offres TI au Québec au lieu de 180, à cause d'un seul employeur qui répète une dizaine d'annonces dans des centaines de villes. L'application le repère (« annonceur de masse » : plus de 30 annonces), lit peu à peu ses fiches et le masque par défaut dans la page. Le détail est dans la [note](../03-amelioration-preuve-de-concept/note-livrable-3.md).
+Depuis la fin novembre, le Guichet-Emplois annonce environ 2 700 offres TI au Québec au lieu de 180, à cause d'un seul employeur qui répète une dizaine d'annonces dans des centaines de villes. L'application le repère (« annonceur de masse » : plus de 30 annonces), lit peu à peu ses fiches et le masque par défaut dans la page. Le détail est dans la [note](../application/note-livrable-3.md).
 
 ## Sources écartées
 

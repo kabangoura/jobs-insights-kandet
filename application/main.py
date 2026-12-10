@@ -6,9 +6,9 @@ competences, analyse (statistiques), regions, filtres, export (CSV), interface (
 candidature (comparaison avec un CV) et lettre (vérification d'une lettre de motivation).
 
 Lancer depuis la racine du dépôt :
-    python .\\equipe\\kandet\\03-amelioration-preuve-de-concept\\main.py
+    python .\\application\\main.py
 Aide sur toutes les options :
-    python .\\equipe\\kandet\\03-amelioration-preuve-de-concept\\main.py --help
+    python .\\application\\main.py --help
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -254,6 +255,15 @@ def print_summary(summary: dict[str, object]) -> None:
     print(f"Offres qui expirent dans 7 jours : {len(summary['expiring_within_7_days'])}")  # type: ignore[arg-type]
 
 
+def readable_error(text: str) -> str:
+    """Erreur de réseau en mots simples : « <urlopen error [WinError 10061] …> » ne dit rien à l'utilisateur."""
+    if re.search(r"urlopen error|getaddrinfo|timed out|Connection (refused|reset|aborted)|RemoteDisconnected", text):
+        cause = "délai dépassé" if "timed out" in text else "connexion impossible"
+        source = text.split(" : ", 1)[0] if " : " in text else ""
+        return (f"{source} : " if source else "") + f"{cause} (Internet coupé, ou site en panne). Les autres sources continuent."
+    return text
+
+
 def collect(args: argparse.Namespace) -> tuple[list[AggregatedOffer], dict[str, object]]:
     """Collecte en ligne : pages de résultats, fiches, Remotive, puis enrichissement."""
     province = None if args.toutes_provinces else args.province
@@ -316,10 +326,13 @@ def collect(args: argparse.Namespace) -> tuple[list[AggregatedOffer], dict[str, 
         source_records.extend(records)
         errors.extend(other_errors)
 
+    errors = [readable_error(error) for error in errors]
     for error in errors:
         print(f"AVERTISSEMENT : {error}", file=sys.stderr)
     if not source_records and errors:
-        raise SystemExit("Aucune offre récupérée; voir les avertissements ci-dessus.")
+        raise SystemExit("Aucune offre récupérée (voir les avertissements ci-dessus). "
+                         "Rien n'a été modifié : les offres de la dernière collecte sont gardées. "
+                         "Vérifiez la connexion à Internet, puis relancez la mise à jour.")
 
     for record in source_records:
         normalize_record(record)

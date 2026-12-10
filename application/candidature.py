@@ -84,14 +84,13 @@ def read_pdf(data: bytes, name: str = "Le PDF") -> str:
         raise ValueError(f"{name} est trop gros (plus de 10 Mo) pour un CV.")
     try:
         from pypdf import PdfReader
-        from pypdf.errors import PdfReadError
     except ImportError as error:
         raise ValueError("Pour lire un PDF, installez pypdf : pip install pypdf (ou enregistrez le CV en .docx).") from error
     try:
         reader = PdfReader(io.BytesIO(data))
         text = "\n".join(page.extract_text() or "" for page in reader.pages)
-    except (PdfReadError, ValueError, KeyError, TypeError) as error:
-        raise ValueError(f"{name} n'est pas un PDF lisible.") from error
+    except Exception as error:  # noqa: BLE001 — pypdf lève toutes sortes d'erreurs sur un fichier abîmé
+        raise ValueError(f"{name} n'est pas un PDF lisible (fichier abîmé ?). Enregistrez-le de nouveau en PDF, ou en .docx depuis Word.") from error
     text = unicodedata.normalize("NFKC", text)
     if not text.strip():
         raise ValueError(f"{name} ne contient pas de texte (document numérisé ?). Enregistrez le CV en .docx depuis Word.")

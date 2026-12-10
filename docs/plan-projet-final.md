@@ -15,7 +15,7 @@ Principe de travail, gardé depuis le début du projet : pour chaque ajout, **es
 | 3. Recherche et filtres (10) | 12 filtres, tri, suivi des candidatures, lien d'origine, statistiques | Une fiche détaillée de l'offre |
 | 4. Analyse du CV (10) | CV en .docx, .txt ou collé ; note sur 100 expliquée ; technologies en commun et manquantes | Lire un CV en PDF ; vérifier le classement avec un vrai CV |
 | 5. Aide à la candidature (15) | Suggestions pour le CV ; vérification d'une lettre | Une version adaptée du CV et une lettre proposée pour l'offre choisie, à télécharger |
-| 6. Architecture et qualité (10) | Serveur local, `Demarrer.cmd`, sécurité, 284 tests | Une seule application avec un parcours clair (le dossier s'appelle encore `03-amelioration-preuve-de-concept`) |
+| 6. Architecture et qualité (10) | Serveur local, `Demarrer.cmd`, sécurité, 284 tests | Une seule application avec un parcours clair (le dossier s'appelait encore `03-amelioration-preuve-de-concept`) |
 | 7. Validation (5) | Essais documentés | Le cas réel avec mon CV et ma lettre, et un bilan anonymisé |
 | 8. GitHub et documentation (10) | Dépôt individuel, commits réguliers | Accès de l'enseignant ; README d'application (installation, configuration, architecture, contributions réutilisées) |
 | Présentation (20, pairs) | — | Diapositives, scénario de démonstration, répétition |
@@ -44,8 +44,10 @@ Avancement (2 décembre) : CV en PDF ✅ ; cinq étapes, états vides, en-tête 
 
 Avancement (9 décembre) : analyse, CV adapté, lettre proposée (français, ou anglais si l'annonce est en anglais) et fichier Word ✅ : lot 3 terminé.
 
-### Lot 4 — Application unifiée (9 au 12 décembre)
+### Lot 4 — Application unifiée (9 au 12 décembre) ✅
 Renommer le dossier de l'application, ranger les livrables 1 et 2 à part, tout le parcours dans l'application, et revoir la stabilité (source en panne, CV vide ou illisible, première collecte).
+
+Avancement (9 décembre) : dossier renommé `application/`, livrables 1 et 2 rangés dans `livrables/` ; stabilité vérifiée en vrai (première utilisation sans données, Internet coupé, une seule source en panne, CV vides ou abîmés) : lot 4 terminé.
 
 ### Lot 5 — Validation avec mon cas réel (10 au 12 décembre)
 Les six étapes des consignes avec mon CV et ma lettre (dans `personnel/` seulement), puis un bilan anonymisé dans `docs/`.

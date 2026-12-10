@@ -4,7 +4,7 @@
 
 ## Point de départ
 
-Mon prototype du livrable 2 ([`poc_multi_source.py`](../02-preuve-de-concept-scraping/poc_multi_source.py)) trouve toutes les offres TI du Québec sur le Guichet-Emplois : 191 offres sur 191 annoncées. Il ne lit que la page de résultats. Il lui manque donc :
+Mon prototype du livrable 2 ([`poc_multi_source.py`](../livrables/02-preuve-de-concept-scraping/poc_multi_source.py)) trouve toutes les offres TI du Québec sur le Guichet-Emplois : 191 offres sur 191 annoncées. Il ne lit que la page de résultats. Il lui manque donc :
 
 - la description et les exigences (champ `description` vide) ;
 - le vrai titre écrit par l'employeur (la liste affiche le titre CNP), donc les stages ne sont pas détectés ;
@@ -52,7 +52,7 @@ Chaque étape se termine par des tests hors ligne qui passent, un essai réel et
 
 ### Étape 1 — Découper le script en modules ✅ (17 novembre)
 
-Le fichier faisait plus de 700 lignes. Je l'ai séparé dans ce dossier sans rien changer au fonctionnement. Le prototype du L2 reste tel quel dans `02-preuve-de-concept-scraping/`.
+Le fichier faisait plus de 700 lignes. Je l'ai séparé dans ce dossier sans rien changer au fonctionnement. Le prototype du L2 reste tel quel dans `livrables/02-preuve-de-concept-scraping/`.
 
 | Module | Contenu |
 |---|---|
@@ -72,7 +72,7 @@ Tests :
 - 2 nouveaux tests dans `test_main.py` : une collecte complète avec réponses simulées, et `--sans-sauvegarde` qui n'écrit aucun fichier.
 
 ```powershell
-python -m unittest discover -s 03-amelioration-preuve-de-concept -p "test_*.py" -v
+python -m unittest discover -s application -p "test_*.py" -v
 ```
 
 Résultat : 35 tests OK. Essai réel le 17 novembre : 189 offres récupérées sur 189 annoncées, 195 offres uniques avec Remotive. C'est le même comportement qu'au L2 ; ZipRecruiter apparaît maintenant parmi les sites d'origine.
@@ -130,13 +130,13 @@ Description remplie selon le site d'origine :
 
 ```powershell
 # Collecte complète avec les fiches (environ 17 min la première fois, rapide ensuite grâce au cache)
-python .\03-amelioration-preuve-de-concept\main.py
+python .\application\main.py
 
 # Essai court sur 5 fiches
-python .\03-amelioration-preuve-de-concept\main.py --max-fiches 5
+python .\application\main.py --max-fiches 5
 
 # Sans les fiches (comme au livrable 2)
-python .\03-amelioration-preuve-de-concept\main.py --sans-fiches
+python .\application\main.py --sans-fiches
 ```
 
 **Plan de départ de l'étape :**
@@ -329,7 +329,7 @@ J'y ai aussi vérifié le paramètre `fsrc=16` du plan de Mamadou : c'est un fil
   | Technologies détectées | 0 | à mesurer |
 - Contrôle manuel de 5 fiches : description, salaire, expiration et technologies comparés à la page du site.
 - Nouvel `echantillon.json` (10 offres enrichies).
-- Note `03-amelioration-preuve-de-concept/note-livrable-3.md` :
+- Note `application/note-livrable-3.md` :
   - le site choisi ;
   - les contributions consultées avec leurs liens (Hugo, Mamadou, Gregory) ;
   - ce que j'ai repris ou modifié ;
@@ -432,6 +432,7 @@ Ce sont des pistes 3 et 4 du projet (présenter les offres, aider à la candidat
 - **Fiche détaillée, filtres repliables, clavier ✅ (2 décembre)** : description complète avec ses paragraphes (`readable_text`, mêmes résultats des règles vérifiés sur 1 707 annonces en cache), filtres repliables partout avec le nombre de filtres actifs, focus sur le titre de l'étape ; 7 nouveaux tests ; au total, 317 tests OK.
 - **Pagination corrigée ✅ (2 décembre au soir)** : les pages répétées de l'annonceur de masse arrêtaient la lecture à la page 73 sur 109 (139 offres manquées) ; avec un total annoncé, la règle des trois pages sans nouveauté n'est plus utilisée ; vraie collecte : 110 pages, 160 offres d'autres employeurs ; 2 nouveaux tests ; au total, 319 tests OK.
 - **Aide à la candidature ✅ (9 décembre)** : analyse (mêmes conseils que Python), CV adapté (mêmes mots, seulement réordonnés), lettre proposée sans rien inventer (français ou anglais selon l'annonce), téléchargement en Word ; essai sur 3 CV fictifs, vérifié dans Edge et dans Word ; un défaut grave corrigé (script de la page invalide) ; 11 nouveaux tests ; au total, 330 tests OK.
+- **Application unifiée et stabilité ✅ (9 décembre)** : dossier `application/`, livrables 1 et 2 dans `livrables/` ; vérifié en vrai : première utilisation (page vide avec le bouton), Internet coupé (rien n'est écrasé), une source en panne (message simple, les autres continuent), CV vides ou abîmés (fichier refusé retiré) ; un défaut de `Demarrer.cmd` corrigé ; 3 nouveaux tests ; au total, 333 tests OK.
 - **Descriptions de Québec emploi ❌ (vérifié le 17 novembre)** : techniquement possible (JSON-LD `JobPosting`, `robots.txt` permissif), mais interdit par les conditions d'utilisation du site. Non ajouté.
 - **Géolocalisation** : à partir du code postal, seulement avec une source de données autorisée.
 - **Remotive** : l'API publique ne donne que 14 offres, presque toutes hors Québec (télétravail Canada ou international). Elle reste une source d'appoint. Pour avoir plus d'offres québécoises hors Guichet-Emplois, Jobboom est la meilleure piste : JSON-LD sur chaque fiche, déjà testé par Elvira, Mamadou et Gregory.

@@ -5,7 +5,7 @@ livrable 3 (equipe/gregory/livrable3/plan.md, section 4, et models.py) :
 18 champs en français (id, titre, entreprise, lieu, province, competences_cles...).
 
 Ce dossier est indépendant de mon projet : il lit seulement le fichier
-offres.json produit par 03-amelioration-preuve-de-concept/main.py.
+offres.json produit par application/main.py.
 On peut le supprimer sans rien casser.
 
     python convertir.py                      # écrit offres_format_commun.json
@@ -27,7 +27,7 @@ import unicodedata
 
 
 DOSSIER = Path(__file__).resolve().parent
-ENTREE_PAR_DEFAUT = DOSSIER.parent / "03-amelioration-preuve-de-concept" / "offres.json"
+ENTREE_PAR_DEFAUT = DOSSIER.parent / "application" / "offres.json"
 NON_SPECIFIE = "Non spécifié"
 # Source de mon projet -> (nom dans le format commun, préfixe de l'identifiant)
 SOURCES = {"Guichet-Emplois": ("guichet-emplois", "ge"), "Remotive": ("remotive", "rem")}
@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> None:
         offres = convertir(json.loads(args.entree.read_text(encoding="utf-8")))
     except (OSError, ValueError) as erreur:
         raise SystemExit(f"Impossible de lire {args.entree} : {erreur}\n"
-                         "Lancez d'abord la collecte : python ..\\03-amelioration-preuve-de-concept\\main.py")
+                         "Lancez d'abord la collecte : python ..\\application\\main.py")
 
     args.sortie.write_text(json.dumps(offres, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(offres)} offres converties : {args.sortie}")

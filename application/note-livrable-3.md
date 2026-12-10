@@ -17,7 +17,7 @@ Pour quelqu'un qui veut essayer le prototype sans avoir suivi le travail.
 Dans un terminal (PowerShell), à partir du dossier du dépôt (`jobs-insights-kandet`) :
 
 ```powershell
-cd .\03-amelioration-preuve-de-concept
+cd .\application
 ```
 
 Toutes les commandes suivantes se lancent depuis ce dossier.
@@ -42,7 +42,7 @@ python main.py
 
 **Combien de temps ça prend :**
 
-- **Environ 17 minutes la première fois.** Le script attend 5 secondes entre chaque page, comme le demande le site (`robots.txt`).
+- **Environ 20 minutes la première fois.** Le script attend 5 secondes entre chaque page, comme le demande le site (`robots.txt`).
 - **Environ 1 minute les fois suivantes**, parce que les fiches déjà lues sont gardées dans `cache/fiches/`.
 
 **Pendant la collecte :**
@@ -249,7 +249,7 @@ J'ai choisi ce site parce que c'est celui qui a été le plus exploré dans la c
 
 | Contribution | Méthode | Données obtenues | Difficultés |
 |---|---|---|---|
-| [Mon L2](../02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) | Pages de résultats HTML, 14 codes CNP | 191 offres, toutes les pages | Pas de description, titres CNP, 0 stage |
+| [Mon L2](../livrables/02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) | Pages de résultats HTML, 14 codes CNP | 191 offres, toutes les pages | Pas de description, titres CNP, 0 stage |
 | [Hugo](https://github.com/chergreg/jobs-insights/blob/main/equipe/hugo/02-preuve-de-concept-scraping/COMPTE_RENDU_LIVRABLE_2.md) | Atom + recherche par mots-clés + fiches (RDFa, repli DOM) | 87 offres avec description | Liste fixe de mots-clés, pas toutes les pages |
 | [Mamadou (L3)](https://github.com/chergreg/jobs-insights/blob/main/equipe/mamadou/03-amelioration-preuve-de-concept/poc_guichet_cnp_v2.py) | Codes CNP + fiches RDFa (BeautifulSoup), cache 24 h | Échantillon de 22 offres (5 sources) | Nombre de pages à choisir (`--pages N`), dépendances externes |
 | [Gregory (démo L3)](https://github.com/chergreg/jobs-insights/blob/main/equipe/gregory/livrable3/scrapers/guichet_emplois.py) | Ma pagination + l'enrichissement de Hugo, cache des fiches | 140 offres unifiées (3 sources) | Démonstration du prof |
@@ -310,7 +310,7 @@ Je me suis aussi appuyé sur la [synthèse du L2](https://github.com/chergreg/jo
   - scripts PowerShell `collecte-reguliere.ps1` et `planifier-collecte.ps1` (Planificateur de tâches de Windows).
 - Filtres et export : `--ville`, `--region`, `--techno`, `--niveau`, `--stages`, `--salaire-min`, `--employeur`, export `--csv` pour Excel, et `--depuis` pour filtrer une collecte déjà faite sans Internet (modules `filtres` et `export`).
 
-Le code est dans ce dossier. Le prototype du L2 reste tel quel dans `02-preuve-de-concept-scraping/`.
+Le code est dans ce dossier. Le prototype du L2 reste tel quel dans `livrables/02-preuve-de-concept-scraping/`.
 
 Commits sur `main` :
 
@@ -328,32 +328,32 @@ Commits sur `main` :
 Le guide au début de cette note explique tout pas à pas, filtres et CSV compris. Les mêmes commandes, lancées depuis la racine du dépôt :
 
 ```powershell
-# Collecte complète : environ 17 min la première fois (5 s par fiche), environ 1 min ensuite grâce au cache
-python .\03-amelioration-preuve-de-concept\main.py --echantillon .\03-amelioration-preuve-de-concept\echantillon.json
+# Collecte complète : environ 20 min la première fois (5 s par fiche), environ 1 min ensuite grâce au cache
+python .\application\main.py --echantillon .\application\echantillon.json
 
 # Essai court sur 5 fiches
-python .\03-amelioration-preuve-de-concept\main.py --max-fiches 5
+python .\application\main.py --max-fiches 5
 
 # Sans les fiches (comme au L2)
-python .\03-amelioration-preuve-de-concept\main.py --sans-fiches
+python .\application\main.py --sans-fiches
 
 # Filtrer une collecte déjà faite, sans Internet, et exporter pour Excel
-python .\03-amelioration-preuve-de-concept\main.py --depuis .\03-amelioration-preuve-de-concept\offres.json --techno Python --csv
+python .\application\main.py --depuis .\application\offres.json --techno Python --csv
 
 # Page de recherche à ouvrir dans le navigateur
-python .\03-amelioration-preuve-de-concept\main.py --depuis .\03-amelioration-preuve-de-concept\offres.json
+python .\application\main.py --depuis .\application\offres.json
 
 # Comparer un CV avec les offres (aide à la candidature)
-python .\03-amelioration-preuve-de-concept\main.py --depuis .\03-amelioration-preuve-de-concept\offres.json --cv .\03-amelioration-preuve-de-concept\cv-exemple.txt --rapport-cv
+python .\application\main.py --depuis .\application\offres.json --cv .\application\cv-exemple.txt --rapport-cv
 
 # Vérifier une lettre de motivation pour une offre
-python .\03-amelioration-preuve-de-concept\main.py --depuis .\03-amelioration-preuve-de-concept\offres.json --lettre .\03-amelioration-preuve-de-concept\lettre-exemple.txt --offre 50585958
+python .\application\main.py --depuis .\application\offres.json --lettre .\application\lettre-exemple.txt --offre 50585958
 
 # Collecte régulière : comparaison avec la collecte précédente, page à jour, ménage du cache
-python .\03-amelioration-preuve-de-concept\main.py --nettoyer-cache --html --resume-seulement
+python .\application\main.py --nettoyer-cache --html --resume-seulement
 
 # Tests hors ligne (294 tests)
-python -m unittest discover -s 03-amelioration-preuve-de-concept -p "test_*.py" -v
+python -m unittest discover -s application -p "test_*.py" -v
 ```
 
 Sorties :
@@ -794,6 +794,20 @@ Essai d'abord, sur trois CV fictifs (texte, PDF et Word) et une vraie offre de l
 2. **La lettre proposée ne citait que 4 technologies sur 7**, et le vérificateur signalait donc les autres comme absentes. Elle cite maintenant toutes les technologies communes, et un exemple par section (projet et emploi).
 
 Limite : dans une lettre en anglais, les phrases citées du CV restent dans la langue du CV. Tests : `test_aide_candidature.py` (11 tests).
+
+### Application unifiée et stabilité (9 décembre)
+
+**Rangement.** Le dossier `03-amelioration-preuve-de-concept` s'appelle maintenant `application/` : c'est l'application du projet final. Les livrables 1 et 2 sont rangés dans `livrables/`. Le dossier `format-commun/` reste à la racine (son test cherche le dépôt commun à côté du mien). Tous les liens des fichiers Markdown ont été vérifiés par un petit script : aucun lien cassé.
+
+**Stabilité, vérifiée en vrai** (sur une copie propre du dépôt, comme sur le PC du collège) :
+
+1. **Première utilisation, sans données.** Avant, le serveur répondait par un simple texte : « cliquez sur « Mettre à jour » », sans bouton. Maintenant, il montre la page sans offre, avec le bouton « Mettre à jour les offres » et le message « Aucune offre pour l'instant ». En corrigeant le message de `Demarrer.cmd`, j'ai mis une parenthèse dans un `echo` à l'intérieur d'un bloc `if` : cmd refusait alors tout le fichier (« . était inattendu »). Corrigé, et le test de `Demarrer.cmd` vérifie maintenant ce cas.
+2. **Internet coupé** (faux proxy qui refuse tout) : chaque source est signalée, la collecte s'arrête en 2 minutes et **`offres.json` n'est pas touché**. Le message dit maintenant que les offres de la dernière collecte sont gardées.
+3. **Une seule source en panne** (Jobicy coupé, les autres accessibles) : les 258 offres des autres sources sont enregistrées, et l'avertissement est écrit en mots simples (« Jobicy : connexion impossible (Internet coupé, ou site en panne). Les autres sources continuent. ») au lieu de « <urlopen error [WinError 10061]…> ».
+4. **CV vides ou abîmés**, déposés dans la page avec Edge : Word vide, Word tronqué, ancien .doc, image, texte vide, texte sans compétence ; PDF vide, faux, tronqué ou numérisé (envoyés au serveur). Chaque cas donne un message clair. Un vrai défaut trouvé : après un fichier refusé, le fichier restait choisi, et coller ensuite le texte du CV redonnait la même erreur. Le fichier refusé est maintenant retiré (pour le CV et pour la lettre). Si la page ne reconnaît aucune technologie ni compétence, elle le dit clairement.
+5. **Tests sur une copie sans Git** (ZIP téléchargé depuis GitHub) : les 3 tests qui interrogent Git échouaient ; ils sont maintenant sautés hors d'un dépôt Git.
+
+Tests : 3 nouveaux (première utilisation, messages d'erreur de réseau) et le test de `Demarrer.cmd` renforcé ; au total, 333 tests OK.
 
 ### Ce que les données montrent (17 novembre)
 

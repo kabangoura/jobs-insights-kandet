@@ -167,4 +167,4 @@ Les fiches des partenaires donnent aussi le lien vers l'annonce d'origine, qui c
 5. Ajouter des statistiques : top technologies, salaires par unité, villes, champs remplis.
 6. Vérifier avant/après et rédiger la note du livrable 3.
 
-Le détail (champs, tests prévus, ce que je reprends de Hugo, Mamadou et Gregory) est dans [`03-amelioration-preuve-de-concept/plan.md`](../03-amelioration-preuve-de-concept/plan.md).
+Le détail (champs, tests prévus, ce que je reprends de Hugo, Mamadou et Gregory) est dans [`application/plan.md`](../../application/plan.md).

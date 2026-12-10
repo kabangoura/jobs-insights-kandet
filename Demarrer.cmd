@@ -3,7 +3,7 @@ rem Double-clic : lance le serveur local (serveur.py) et ouvre la page des offre
 rem Option --sans-navigateur : ne pas ouvrir le navigateur (pour les essais).
 chcp 65001 >nul
 setlocal
-cd /d "%~dp0\03-amelioration-preuve-de-concept"
+cd /d "%~dp0\application"
 set "ADRESSE=http://127.0.0.1:8000"
 
 where python >nul 2>nul
@@ -19,8 +19,8 @@ call :serveur_pret
 if not errorlevel 1 goto ouvrir
 
 if not exist offres.html (
-    echo Premiere utilisation : la page n'existe pas encore.
-    echo Lancez une premiere collecte avec : python main.py   (environ 17 minutes)
+    echo Premiere utilisation : il n'y a pas encore d'offres.
+    echo Dans la page, cliquez sur « Mettre a jour les offres » : environ 20 minutes la premiere fois.
     echo.
 )
 echo Demarrage du serveur. Pour l'arreter, fermez la fenetre « Offres TI - serveur ».
@@ -32,7 +32,7 @@ for /l %%i in (1,1,15) do (
     if not errorlevel 1 goto ouvrir
     timeout /t 1 /nobreak >nul
 )
-echo Le serveur ne repond pas. Lancez « python serveur.py » dans le dossier 03-amelioration-preuve-de-concept pour voir l'erreur.
+echo Le serveur ne repond pas. Lancez « python serveur.py » dans le dossier application pour voir l'erreur.
 pause
 exit /b 1
 

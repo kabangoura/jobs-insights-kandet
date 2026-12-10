@@ -52,6 +52,17 @@ class ServeurTests(unittest.TestCase):
         statut, corps = self.demande("GET", "/")
         self.assertEqual((statut, corps), (200, b"<!doctype html><title>Offres</title>"))
 
+    def test_first_use_shows_the_page_with_the_update_button(self) -> None:
+        # Premier lancement (ex. PC du collège) : pas encore de offres.html. Le serveur montre la page
+        # sans offre, avec le bouton « Mettre à jour les offres », au lieu d'une erreur.
+        self.page.unlink()
+        statut, corps = self.demande("GET", "/")
+        texte = corps.decode("utf-8")
+        self.assertEqual(statut, 200)
+        self.assertIn('id="maj-bouton"', texte)
+        self.assertIn("Aucune offre pour l'instant", texte)
+        self.assertFalse(self.page.exists())  # rien n'est écrit : la vraie page vient de la collecte
+
     def test_update_runs_once_and_reports_progress(self) -> None:
         statut, _ = self.demande("POST", "/api/mise-a-jour", {"X-Jobs-Insights": "1"})
         self.assertEqual(statut, 202)
@@ -89,9 +100,21 @@ class LanceurTests(unittest.TestCase):
         # Fins de ligne Windows partout : sinon cmd lit mal les étiquettes des « goto ».
         self.assertTrue(all(ligne.endswith(bytes([13])) for ligne in lignes[:-1]))
         texte = contenu.decode("utf-8")
-        self.assertIn("03-amelioration-preuve-de-concept", texte)
+        self.assertIn("application", texte)
         self.assertIn("python serveur.py", texte)
         self.assertIn("http://127.0.0.1:8000", texte)
+        # Dans un bloc « if (...) ( ... ) », une parenthèse dans un echo ferme le bloc trop tôt et
+        # cmd refuse tout le fichier (« . était inattendu »). Il faut l'écrire ^) ou l'éviter.
+        profondeur = 0
+        for ligne in texte.splitlines():
+            ligne = ligne.strip()
+            if profondeur and ligne.lower().startswith("echo"):
+                self.assertNotRegex(ligne, r"(?<!\^)[()]", ligne)
+            if ligne.startswith(")"):
+                profondeur -= 1
+            if ligne.endswith("("):
+                profondeur += 1
+        self.assertEqual(profondeur, 0)
 
 
 if __name__ == "__main__":

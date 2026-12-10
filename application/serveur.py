@@ -114,8 +114,9 @@ def creer_gestionnaire(collecte: Collecte, page: Path) -> type[BaseHTTPRequestHa
             chemin = self.path.split("?", 1)[0]
             if chemin in ("/", "/offres.html"):
                 if not page.exists():
-                    message = "offres.html n'existe pas encore : cliquez sur « Mettre à jour » ou lancez python main.py."
-                    return self._repondre(HTTPStatus.NOT_FOUND, message.encode("utf-8"), "text/plain; charset=utf-8")
+                    # Première utilisation : la page, sans offre, avec le bouton « Mettre à jour les offres ».
+                    from interface import build_html  # import ici : le serveur démarre vite
+                    return self._repondre(HTTPStatus.OK, build_html([]).encode("utf-8"), "text/html; charset=utf-8")
                 return self._repondre(HTTPStatus.OK, page.read_bytes(), "text/html; charset=utf-8")
             if chemin == "/api/etat":
                 return self._json(HTTPStatus.OK, collecte.etat())
@@ -143,7 +144,7 @@ def creer_gestionnaire(collecte: Collecte, page: Path) -> type[BaseHTTPRequestHa
                 return self._json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE if taille > 0 else HTTPStatus.BAD_REQUEST,
                                   {"erreur": "Le fichier est vide ou trop gros (10 Mo au plus)."})
             try:
-                texte = read_pdf(self.rfile.read(taille), "Ce PDF")
+                texte = read_pdf(self.rfile.read(taille), "Le fichier")
             except ValueError as erreur:
                 return self._json(HTTPStatus.UNPROCESSABLE_ENTITY, {"erreur": str(erreur)})
             self._json(HTTPStatus.OK, {"texte": texte})

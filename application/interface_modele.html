@@ -1298,7 +1298,9 @@
     afficherPopulaires(cartes.map((c) => c.o));
     const liste = $("liste");
     if (!cartes.length) {
-      liste.replaceChildren(element("div", "vide", "Aucune offre ne correspond à ces filtres. Essayez d'en retirer un."));
+      liste.replaceChildren(element("div", "vide", OFFRES.length
+        ? "Aucune offre ne correspond à ces filtres. Essayez d'en retirer un."
+        : "Aucune offre pour l'instant. Cliquez sur « Mettre à jour les offres » en haut de la page : la première collecte prend environ 20 minutes."));
     } else {
       liste.replaceChildren(...cartes.slice(0, affichees).map((c) => carte(c.o, c.autres)));
     }
@@ -1344,7 +1346,11 @@
 
   async function lireFichierCv(fichier) {
     const nom = fichier.name.toLowerCase();
-    if (nom.endsWith(".docx")) return texteDocx(new Uint8Array(await fichier.arrayBuffer()));
+    if (!fichier.size) throw new Error(`Le fichier « ${fichier.name} » est vide.`);
+    if (nom.endsWith(".docx")) {
+      try { return await texteDocx(new Uint8Array(await fichier.arrayBuffer())); }
+      catch { throw new Error(`Le fichier Word « ${fichier.name} » est abîmé ou incomplet. Ouvrez-le dans Word, enregistrez-le de nouveau en .docx (ou en PDF), puis réessayez.`); }
+    }
     if (nom.endsWith(".txt") || nom.endsWith(".md")) {
       const octets = new Uint8Array(await fichier.arrayBuffer());
       try { return new TextDecoder("utf-8", { fatal: true }).decode(octets); }
@@ -1395,7 +1401,11 @@
     try {
       const fichier = $("cv-fichier").files[0];
       const texte = fichier ? await lireFichierCv(fichier) : $("cv-texte").value;
-      if (!texte.trim()) { messageCv("Choisissez un fichier ou collez le texte du CV.", true); return; }
+      if (!texte.trim()) {
+        if (fichier) $("cv-fichier").value = "";
+        messageCv(fichier ? `Le fichier « ${fichier.name} » ne contient pas de texte.` : "Choisissez un fichier ou collez le texte du CV.", true);
+        return;
+      }
       profilCv = comparateur.profil(texte);
       texteCv = texte;
       const { resultats, sansInfo } = comparateur.classer(profilCv, OFFRES);
@@ -1404,9 +1414,14 @@
       if (fichier) { $("cv-texte").value = texte; $("cv-fichier").value = ""; } // le texte lu peut ensuite être corrigé
       $("cv-retirer").hidden = false; $("cv-voir").hidden = false; $("titre-compris").hidden = false;
       $("etape-profil").classList.add("fait");
-      messageCv("Vérifiez ce que la page a compris. S'il manque quelque chose, corrigez le texte ci-dessus et cliquez de nouveau sur « Analyser mon CV ».");
+      const rienTrouve = !profilCv.technos.length && !profilCv.competences.length;
+      messageCv(rienTrouve
+        ? "Attention : la page n'a reconnu aucune technologie ni compétence dans ce texte. Vérifiez que c'est bien votre CV, ou écrivez vos compétences clairement (ex. « Langages : Python, SQL »), puis cliquez de nouveau sur « Analyser mon CV »."
+        : "Vérifiez ce que la page a compris. S'il manque quelque chose, corrigez le texte ci-dessus et cliquez de nouveau sur « Analyser mon CV ».", rienTrouve);
       mettreAJour(true);
     } catch (erreur) {
+      // Le fichier refusé est retiré : on peut ensuite coller le texte ou choisir un autre fichier.
+      $("cv-fichier").value = "";
       messageCv(erreur.message, true);
     }
   }
@@ -1539,7 +1554,11 @@
     try {
       const fichier = $("lettre-fichier").files[0];
       const texte = fichier ? await lireFichierCv(fichier) : $("lettre-texte").value;
-      if (!texte.trim()) { messageLettre("Choisissez un fichier ou collez le texte de la lettre.", true); return; }
+      if (!texte.trim()) {
+        if (fichier) $("lettre-fichier").value = "";
+        messageLettre(fichier ? `Le fichier « ${fichier.name} » ne contient pas de texte.` : "Choisissez un fichier ou collez le texte de la lettre.", true);
+        return;
+      }
       if (fichier) { $("lettre-texte").value = texte; $("lettre-fichier").value = ""; } // on peut ensuite retoucher le texte
       const v = verificateur.verifier(texte, offreChoisie);
       const conseils = verificateur.suggestions(v, offreChoisie, profilCv ? profilCv.technos : null);
@@ -1560,6 +1579,7 @@
       $("lettre-verifs").hidden = false; $("lettre-conseils").hidden = false;
       messageLettre(profilCv ? "Suggestions faites avec votre CV chargé dans la page." : "Astuce : chargez aussi votre CV pour des suggestions plus précises.");
     } catch (erreur) {
+      $("lettre-fichier").value = "";
       messageLettre(erreur.message, true);
     }
   }

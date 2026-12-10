@@ -75,5 +75,19 @@ class MainTests(unittest.TestCase):
         self.assertIn("3 offres uniques", text)
 
 
+class ReadableErrorTests(unittest.TestCase):
+    """Une source en panne : l'avertissement doit se comprendre sans connaître Python."""
+
+    def test_network_errors_in_simple_words(self) -> None:
+        refus = "Jobicy : <urlopen error [WinError 10061] Aucune connexion n'a pu être établie>"
+        self.assertEqual(main.readable_error(refus),
+                         "Jobicy : connexion impossible (Internet coupé, ou site en panne). Les autres sources continuent.")
+        self.assertIn("délai dépassé", main.readable_error("Remotive : The read operation timed out"))
+        self.assertIn("connexion impossible", main.readable_error("Levio (greenhouse) : <urlopen error [Errno 11001] getaddrinfo failed>"))
+
+    def test_other_errors_are_kept(self) -> None:
+        self.assertEqual(main.readable_error("Jobicy : HTTP Error 403: Forbidden"), "Jobicy : HTTP Error 403: Forbidden")
+
+
 if __name__ == "__main__":
     unittest.main()

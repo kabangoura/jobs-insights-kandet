@@ -14,8 +14,8 @@ Python 3.12 ou plus récent suffit. Une seule bibliothèque est à installer, po
 Dans PowerShell, depuis le dossier du dépôt (`jobs-insights-kandet`) :
 
 ```powershell
-cd .\03-amelioration-preuve-de-concept
-python main.py                                             # collecte + page offres.html (environ 17 min la 1re fois, quelques minutes ensuite)
+cd .\application
+python main.py                                             # collecte + page offres.html (environ 20 min la 1re fois, quelques minutes ensuite)
 python main.py --depuis offres.json --cv cv-exemple.txt    # classement des offres pour un CV fictif
 ```
 
@@ -39,15 +39,15 @@ Pour vérifier que tout fonctionne (environ 1 seconde, sans Internet) :
 python -m unittest discover -p "test_*.py" -v
 ```
 
-**Le guide complet** est au début de la [note du livrable 3](03-amelioration-preuve-de-concept/note-livrable-3.md#tester-le-projet-guide-rapide). Il couvre toutes les options, la collecte régulière et quoi faire si ça ne marche pas.
+**Le guide complet** est au début de la [note du livrable 3](application/note-livrable-3.md#tester-le-projet-guide-rapide). Il couvre toutes les options, la collecte régulière et quoi faire si ça ne marche pas.
 
 ## Contenu du dossier
 
 | Dossier | Contenu |
 |---|---|
-| [`01-inventaire-des-sites/`](01-inventaire-des-sites/sites.md) | Livrable 1 : sites d'offres d'emploi et de stage |
-| [`02-preuve-de-concept-scraping/`](02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) | Livrable 2 : premier prototype (Guichet-Emplois et Remotive) et son compte rendu |
-| [`03-amelioration-preuve-de-concept/`](03-amelioration-preuve-de-concept/note-livrable-3.md) | Livrable 3 et suite : le projet actuel, sa [note](03-amelioration-preuve-de-concept/note-livrable-3.md) et son [plan de travail](03-amelioration-preuve-de-concept/plan.md) |
+| [`livrables/01-inventaire-des-sites/`](livrables/01-inventaire-des-sites/sites.md) | Livrable 1 : sites d'offres d'emploi et de stage |
+| [`livrables/02-preuve-de-concept-scraping/`](livrables/02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) | Livrable 2 : premier prototype (Guichet-Emplois et Remotive) et son compte rendu |
+| [`application/`](application/note-livrable-3.md) | L'application du projet final (suite du livrable 3) : code, tests, [note](application/note-livrable-3.md) et [plan de travail](application/plan.md) |
 | [`format-commun/`](format-commun/README.md) | Mes offres converties au format commun de la classe (modèle `JobOffer` de Gregory). Dossier à part |
 | [`docs/`](docs/plan-projet-final.md) | Projet final : [consignes](docs/consignes-projet-final-420-SV2-OQ.pdf) et [plan de travail](docs/plan-projet-final.md) |
 | `personnel/` | Mon CV et ma lettre pour les essais. Dossier ignoré par Git : rien n'y est publié |

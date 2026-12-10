@@ -2,7 +2,7 @@
 
 Ce dossier convertit mes offres vers le **format commun** proposé par Gregory pour réunir le travail de la classe : le modèle `JobOffer` de son [plan du livrable 3](https://github.com/chergreg/jobs-insights/blob/main/equipe/gregory/livrable3/plan.md) (section 4) et de son [`models.py`](https://github.com/chergreg/jobs-insights/blob/main/equipe/gregory/livrable3/models.py).
 
-Il est **à part** de mon projet. Il lit seulement le fichier `offres.json` produit par [`03-amelioration-preuve-de-concept/main.py`](../03-amelioration-preuve-de-concept/main.py) et ne modifie rien ailleurs. On peut supprimer ce dossier à tout moment sans rien casser.
+Il est **à part** de mon projet. Il lit seulement le fichier `offres.json` produit par [`application/main.py`](../application/main.py) et ne modifie rien ailleurs. On peut supprimer ce dossier à tout moment sans rien casser.
 
 ## Utilisation
 
