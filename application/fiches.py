@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 import html as html_module
 from html.parser import HTMLParser
+from datetime import date
 from pathlib import Path
 import re
 import time
@@ -241,13 +242,19 @@ def enrich_with_postings(
     cache_dir: Path,
     max_postings: int | None = None,
     progress: Callable[[int, int, bool], None] | None = None,
+    today: str | None = None,
 ) -> dict[str, object]:
     """Lit la fiche de chaque offre du Guichet-Emplois.
 
     Une fiche déjà dans le cache n'est pas redemandée au site. Sinon, on
     attend 5 s avant chaque téléchargement (Crawl-delay du robots.txt).
+    Exception : une fiche en cache dont la date limite est passée, alors que l'offre est encore
+    dans les résultats, est relue une fois (l'employeur a souvent repoussé la date ; vu au lot 5 :
+    date limite du 1er décembre dans le cache, 25 décembre sur le site). Si la relecture échoue,
+    la fiche du cache est gardée. Pas pour les annonceurs de masse (trop de requêtes).
     Annonceurs de masse : voir MASS_POSTER_MIN plus haut.
     """
+    today = today or date.today().isoformat()
     targets = [record for record in records if record.source == "Guichet-Emplois"]
     massive = mass_posters(targets)
     new_allowed = dict.fromkeys(massive, MASS_POSTER_NEW_POSTINGS)
@@ -267,7 +274,7 @@ def enrich_with_postings(
         targets = targets[:max_postings]
 
     cache_dir.mkdir(parents=True, exist_ok=True)
-    summary: dict[str, object] = {"read": 0, "from_cache": 0, "downloaded": 0, "errors": [],
+    summary: dict[str, object] = {"read": 0, "from_cache": 0, "downloaded": 0, "refreshed": 0, "errors": [],
                                   "mass_posters": massive, "skipped_mass_poster": skipped}
     errors: list[str] = summary["errors"]  # type: ignore[assignment]
 
@@ -281,6 +288,16 @@ def enrich_with_postings(
                 time.sleep(GUICHET_DELAY_SECONDS)
                 html = fetch_url(record.url, "text/html").decode("utf-8", errors="replace")
             details = parse_job_posting(html)
+            if from_cache and details.expires_at and details.expires_at < today and "mass_poster" not in record.source_data:
+                try:
+                    time.sleep(GUICHET_DELAY_SECONDS)
+                    fresh_html = fetch_url(record.url, "text/html").decode("utf-8", errors="replace")
+                    fresh = parse_job_posting(fresh_html)
+                    if fresh.title:
+                        html, details, from_cache = fresh_html, fresh, False
+                        summary["refreshed"] = int(summary["refreshed"]) + 1
+                except OSError:
+                    pass  # le site ne répond pas : on garde la fiche du cache
             if not details.title:
                 raise ValueError("fiche sans titre (offre retirée ou page d'erreur)")
             if not from_cache:

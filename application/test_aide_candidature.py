@@ -124,6 +124,49 @@ console.log(JSON.stringify(sortie));
         self.assertIn("Compétences", r["titres"])
         self.assertEqual(mots(texte), mots(CV_SECTIONS))
 
+    def test_adapted_cv_from_a_real_pdf_layout(self) -> None:
+        # Mise en page trouvée au lot 5 (vrai CV en PDF) : titres « Profil professionnel » et
+        # « Langues et qualités personnelles », projet sur plusieurs lignes sans puce, lignes « Outils : … »
+        # assez longues pour être recollées. Le texte ci-dessous est fictif.
+        longue = "Étudiant au DEC en informatique, à l'aise en développement Web, en bases de données et en travail d'équipe"
+        cv = f"""Alex Exemple
+Québec, QC · alex@exemple.test · (418) 000-0000 · GitHub : github.com/alex-exemple-test
+PROFIL PROFESSIONNEL
+{longue}
+COMPÉTENCES TECHNIQUES
+Langages : Java, Python, SQL, JavaScript, PHP, C#, HTML5, CSS3, TypeScript et quelques autres
+Outils & Environnements : Git, Docker, Linux, Visual Studio Code, IntelliJ IDEA, Postman
+Méthodologies : Agile / Scrum, tests unitaires
+PROJETS ACADÉMIQUES
+Gestion d'une bibliothèque (Base de
+données & Web)
+Automne 2026
+Technologies : PostgreSQL, PHP
+• Schéma relationnel complet.
+Site de recettes collaboratif Hiver 2026
+Technologies : JavaScript, React, Git
+• Interface en React.
+EXPÉRIENCE PROFESSIONNELLE
+Commis, Épicerie Exemple, 2025
+• Service à la clientèle.
+LANGUES ET QUALITÉS PERSONNELLES
+• Langues : français, anglais.
+• Savoir-être : autonomie, rigueur.
+"""
+        r = self.adapter({"cv": cv}, offer_to_row(OFFRES_AIDE[8], 1))["cv"]  # JavaScript, React, Git, Docker
+        texte = r["texte"]
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(mots(texte), mots(cv))
+        self.assertIn("PROFIL PROFESSIONNEL", r["titres"])
+        self.assertIn("LANGUES ET QUALITÉS PERSONNELLES", r["titres"])
+        # Le projet React passe en premier, avec ses lignes ; l'autre projet garde son titre, sa date et ses détails.
+        self.assertLess(texte.index("Site de recettes"), texte.index("Gestion d'une bibliothèque"))
+        self.assertIn("Gestion d'une bibliothèque (Base de\ndonnées & Web)\nAutomne 2026\nTechnologies : PostgreSQL, PHP\n• Schéma", texte)
+        self.assertIn("\nMéthodologies : Agile / Scrum", texte)  # pas recollée à « Outils : … »
+        # Langues et savoir-être restent ensemble, sous leur titre (pas dans l'en-tête).
+        self.assertIn("LANGUES ET QUALITÉS PERSONNELLES\n• Langues : français, anglais.\n• Savoir-être", texte)
+        self.assertTrue(texte.startswith("Alex Exemple\nQuébec, QC · alex@exemple.test · (418) 000-0000 · GitHub : github.com/alex-exemple-test\n"))
+
     def test_cv_without_sections_is_not_reorganized(self) -> None:
         row = offer_to_row(OFFRES_AIDE[8], 1)
         r = self.adapter({"cv": CVS["etudiant"]}, row)["cv"]

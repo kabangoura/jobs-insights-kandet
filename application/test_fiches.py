@@ -143,12 +143,56 @@ class EnrichWithPostingsTests(unittest.TestCase):
                 patch("fiches.fetch_url") as fetch,
                 patch("fiches.time.sleep") as sleep,
             ):
-                summary = enrich_with_postings(records, Path(folder))
+                summary = enrich_with_postings(records, Path(folder), today="2026-12-01")  # avant la date limite
 
         fetch.assert_not_called()
         sleep.assert_not_called()
         self.assertEqual(summary["from_cache"], 1)
         self.assertEqual(records[0].original_title, "Architecte d?ordinateur quantique Niveau 1")
+
+    def test_cached_posting_past_its_deadline_is_read_again(self) -> None:
+        # Lot 5 : date limite du 1er décembre dans le cache, repoussée au 25 décembre sur le site.
+        records = [record("1")]
+        with TemporaryDirectory() as folder:
+            (Path(folder) / "1.html").write_text(make_posting(valid_through="2026-12-01"), encoding="utf-8")
+            with (
+                patch("fiches.fetch_url", return_value=make_posting(valid_through="2026-12-25").encode()) as fetch,
+                patch("fiches.time.sleep") as sleep,
+            ):
+                summary = enrich_with_postings(records, Path(folder), today="2026-12-15")
+            cache = (Path(folder) / "1.html").read_text(encoding="utf-8")
+
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [GUICHET_DELAY_SECONDS])
+        self.assertEqual(records[0].expires_at, "2026-12-25")
+        self.assertIn("2026-12-25", cache)  # le cache est remplacé
+        self.assertEqual((summary["refreshed"], summary["errors"]), (1, []))
+
+    def test_old_cached_posting_is_kept_when_the_site_does_not_answer(self) -> None:
+        records = [record("1")]
+        with TemporaryDirectory() as folder:
+            (Path(folder) / "1.html").write_text(make_posting(valid_through="2026-12-01"), encoding="utf-8")
+            with patch("fiches.fetch_url", side_effect=OSError("délai dépassé")), patch("fiches.time.sleep"):
+                summary = enrich_with_postings(records, Path(folder), today="2026-12-15")
+
+        self.assertEqual(records[0].expires_at, "2026-12-01")
+        self.assertEqual((summary["from_cache"], summary["refreshed"], summary["errors"]), (1, 0, []))
+
+    def test_mass_poster_postings_are_not_read_again(self) -> None:
+        records = [record(str(n)) for n in range(1, 4)]
+        for item in records:
+            item.employer = "Annonceur Exemple"
+        with TemporaryDirectory() as folder:
+            for item in records:
+                (Path(folder) / f"{item.source_id}.html").write_text(make_posting(valid_through="2026-12-01"), encoding="utf-8")
+            with (
+                patch("fiches.MASS_POSTER_MIN", 2),
+                patch("fiches.fetch_url") as fetch,
+                patch("fiches.time.sleep"),
+            ):
+                enrich_with_postings(records, Path(folder), today="2026-12-15")
+
+        fetch.assert_not_called()
 
     def test_max_postings_limits_requests(self) -> None:
         records = [record(str(number)) for number in range(1, 6)]

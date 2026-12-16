@@ -16,7 +16,7 @@ function creerAideCandidature(REGLES) {
   // Titres reconnus (sans accents, sans « : » à la fin). Une ligne plus longue que 40 caractères
   // n'est jamais un titre.
   const TITRES = [
-    ["profil", /^(profil|objectif( professionnel| de carriere)?|sommaire|resume|a propos( de moi)?|presentation|profile|summary|objective|about me)$/],
+    ["profil", /^(profil( professionnel)?|objectif( professionnel| de carriere)?|sommaire|resume|a propos( de moi)?|presentation|profile|summary|objective|about me)$/],
     ["competences", /^(competences?( techniques| informatiques| cles| professionnelles)?|connaissances( techniques| informatiques)?|habiletes( techniques)?|aptitudes|outils|technologies|skills|technical skills|key skills)$/],
     ["formation", /^(formations?( academiques?| scolaires?)?|etudes|scolarite|diplomes?|education)$/],
     ["experience", /^(experiences?( professionnelles?| de travail| pertinentes?)?|emplois?|parcours professionnel|work experience|professional experience|employment)$/],
@@ -30,7 +30,9 @@ function creerAideCandidature(REGLES) {
   function cleTitre(ligne) {
     const t = nettoyerTitre(ligne);
     if (!t || t.length > 40) return null;
-    for (const [cle, re] of TITRES) if (re.test(t)) return cle;
+    // « Langues et qualités personnelles », « Compétences & outils » : le premier mot donne la section.
+    const debut = t.split(/\s+(?:et|and|&)\s+/)[0];
+    for (const [cle, re] of TITRES) if (re.test(t) || re.test(debut)) return cle;
     return null;
   }
 
@@ -43,6 +45,9 @@ function creerAideCandidature(REGLES) {
     return cle && cle !== "competences" ? cle : null;
   }
 
+  // « Outils : Git, Docker » suivi de « Méthodologies : Agile » : deux lignes, jamais recollées.
+  const ETIQUETTE = /^\s*(?:[•\-*–▪◦·]\s+)?[^:]{2,40}\s?:\s*\S/;
+
   // Un PDF coupe les longues phrases en lignes. On recolle une ligne à la précédente quand celle-ci
   // est longue (au moins 75 % de la plus longue) et ne finit pas par une ponctuation de fin.
   function recoller(texte) {
@@ -52,7 +57,7 @@ function creerAideCandidature(REGLES) {
     for (const ligne of lignes) {
       const avant = sortie[sortie.length - 1];
       const suite = avant && ligne && max >= 60 && avant.length >= 0.75 * max && !/[.;:!?)]$/.test(avant)
-        && !PUCE.test(ligne) && !cleTitre(ligne);
+        && !PUCE.test(ligne) && !cleTitre(ligne) && !(ETIQUETTE.test(avant) && ETIQUETTE.test(ligne));
       if (suite) sortie[sortie.length - 1] = avant + " " + ligne;
       else sortie.push(ligne);
     }
@@ -61,13 +66,19 @@ function creerAideCandidature(REGLES) {
 
   // Les lignes d'une section en « entrées ». Si la section mélange des lignes avec et sans puce,
   // une ligne sans puce (ex. « Développeur, Agence X, 2025 ») garde les puces qui la suivent.
-  function entrees(lignes) {
+  // Projets, expérience, formation : plusieurs lignes sans puce de suite (titre du projet, date,
+  // « Technologies : … ») sont le début de la même entrée.
+  function entrees(lignes, cle) {
     const avecPuce = lignes.filter((l) => PUCE.test(l)).length;
     if (!avecPuce || avecPuce === lignes.length) return lignes.map((l) => [l]);
+    const enBloc = ["projets", "experience", "formation"].includes(cle);
     const groupes = [];
+    let precedenteAvecPuce = true;
     for (const l of lignes) {
-      if (PUCE.test(l) && groupes.length) groupes[groupes.length - 1].push(l);
+      const puce = PUCE.test(l);
+      if (groupes.length && (puce || (enBloc && !precedenteAvecPuce))) groupes[groupes.length - 1].push(l);
       else groupes.push([l]);
+      precedenteAvecPuce = puce;
     }
     return groupes;
   }
@@ -78,13 +89,15 @@ function creerAideCandidature(REGLES) {
     for (const ligne of recoller(texte)) {
       if (!ligne) continue;
       const cle = cleTitre(ligne);
+      // « • Langues : français » dans la section Langues reste une ligne de cette section.
       const enLigne = !cle && titreEnLigne(ligne);
+      const memeSection = enLigne && courante && courante.cle === enLigne;
       if (cle) { courante = { cle, titre: ligne, lignes: [] }; sections.push(courante); }
-      else if (enLigne) { sections.push({ cle: enLigne, titre: ligne, lignes: [] }); courante = null; }
+      else if (enLigne && !memeSection) { sections.push({ cle: enLigne, titre: ligne, lignes: [] }); courante = null; }
       else if (courante) courante.lignes.push(ligne);
       else entete.push(ligne);
     }
-    for (const s of sections) s.entrees = entrees(s.lignes);
+    for (const s of sections) s.entrees = entrees(s.lignes, s.cle);
     return { entete, sections };
   }
 

@@ -357,7 +357,8 @@ def collect(args: argparse.Namespace) -> tuple[list[AggregatedOffer], dict[str, 
     if postings is not None:
         print(
             f"Fiches lues : {postings['read']} ({postings['from_cache']} du cache, "
-            f"{postings['downloaded']} téléchargées), erreurs : {len(postings['errors'])}"  # type: ignore[arg-type]
+            f"{postings['downloaded']} téléchargées, dont {postings.get('refreshed', 0)} relues car leur date limite "
+            f"était passée dans le cache), erreurs : {len(postings['errors'])}"  # type: ignore[arg-type]
         )
         if postings.get("mass_posters"):
             # Annonceurs de masse : fiches lues peu à peu (fiches.MASS_POSTER_NEW_POSTINGS par collecte).
