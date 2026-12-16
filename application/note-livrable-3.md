@@ -28,7 +28,7 @@ Toutes les commandes suivantes se lancent depuis ce dossier.
 python -m unittest discover -p "test_*.py" -v
 ```
 
-La dernière ligne doit être `OK`, après `Ran 335 tests`. Dix tests exécutent les scripts de la page avec Node.js : le CV, la lettre et les statistiques (comparés avec Python), et le suivi des candidatures. Si Node.js n'est pas installé, ces tests sont simplement sautés (`skipped`).
+La dernière ligne doit être `OK`, après `Ran 339 tests`. Dix tests exécutent les scripts de la page avec Node.js : le CV, la lettre et les statistiques (comparés avec Python), et le suivi des candidatures. Si Node.js n'est pas installé, ces tests sont simplement sautés (`skipped`).
 
 ### 3. Lancer la collecte
 
@@ -352,7 +352,7 @@ python .\application\main.py --depuis .\application\offres.json --lettre .\appli
 # Collecte régulière : comparaison avec la collecte précédente, page à jour, ménage du cache
 python .\application\main.py --nettoyer-cache --html --resume-seulement
 
-# Tests hors ligne (335 tests)
+# Tests hors ligne (339 tests)
 python -m unittest discover -s application -p "test_*.py" -v
 ```
 
@@ -807,7 +807,7 @@ Limite : dans une lettre en anglais, les phrases citées du CV restent dans la l
 4. **CV vides ou abîmés**, déposés dans la page avec Edge : Word vide, Word tronqué, ancien .doc, image, texte vide, texte sans compétence ; PDF vide, faux, tronqué ou numérisé (envoyés au serveur). Chaque cas donne un message clair. Un vrai défaut trouvé : après un fichier refusé, le fichier restait choisi, et coller ensuite le texte du CV redonnait la même erreur. Le fichier refusé est maintenant retiré (pour le CV et pour la lettre). Si la page ne reconnaît aucune technologie ni compétence, elle le dit clairement.
 5. **Tests sur une copie sans Git** (ZIP téléchargé depuis GitHub) : les 3 tests qui interrogent Git échouaient ; ils sont maintenant sautés hors d'un dépôt Git.
 
-Tests : 3 nouveaux (première utilisation, messages d'erreur de réseau) et le test de `Demarrer.cmd` renforcé ; au total, 333 tests OK.
+Tests : 3 nouveaux (première utilisation, messages d'erreur de réseau) et le test de `Demarrer.cmd` renforcé ; au total, 333 tests OK (dont 4 lancés deux fois par erreur, corrigé le 15 décembre : 339 tests aujourd'hui, un par méthode).
 
 ### Ce que les données montrent (17 novembre)
 

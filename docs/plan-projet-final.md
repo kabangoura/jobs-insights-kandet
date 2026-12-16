@@ -49,13 +49,15 @@ Renommer le dossier de l'application, ranger les livrables 1 et 2 à part, tout 
 
 Avancement (9 décembre) : dossier renommé `application/`, livrables 1 et 2 rangés dans `livrables/` ; stabilité vérifiée en vrai (première utilisation sans données, Internet coupé, une seule source en panne, CV vides ou abîmés) : lot 4 terminé.
 
-### Lot 5 — Validation avec mon cas réel (10 au 12 décembre)
+### Lot 5 — Validation avec mon cas réel (10 au 15 décembre) ✅
 Les six étapes des consignes avec mon CV et ma lettre (dans `personnel/` seulement), puis un bilan anonymisé dans `docs/`.
 
-### Lot 6 — Documentation, langue et présentation (12 au 15 décembre)
+Avancement (15 décembre) : parcours complet sur la collecte du jour, bilan dans [validation-cas-reel.md](validation-cas-reel.md). Deux défauts trouvés et corrigés (CV adapté mal découpé pour mon CV en PDF, dates limites périmées dans le cache des fiches) : lot 5 terminé.
+
+### Lot 6 — Documentation, langue et présentation (12 au 15 décembre) ✅
 README d'application, relecture du français, diapositives selon le plan imposé, scénario de démonstration avec une solution de secours sans Internet. Version finale gelée le 15 au soir.
 
-Avancement (9 décembre) : README de l'application ✅ ; diapositives selon le plan imposé (`presentation-projet-final.pptx`, 11 diapositives avec notes) ✅ ; scénario de démonstration avec solutions de secours (`scenario-demo.md`) ✅. Reste : mettre à jour la diapositive du bilan et le README après le lot 5, relecture finale du français.
+Avancement (9 décembre) : README de l'application ✅ ; diapositives selon le plan imposé (`presentation-projet-final.pptx`, 11 diapositives avec notes) ✅ ; scénario de démonstration avec solutions de secours (`scenario-demo.md`) ✅. Avancement (15 décembre) : corrections du rapport d'analyse formative (échantillon multi-sources, `requirements.txt`, chiffres harmonisés, sécurité de l'export CSV), diapositive du bilan et README mis à jour après le lot 5 : lot 6 terminé.
 
 ## 3. Décisions en attente
 - Sources : réglé. Les cinq sources sont dans l'inventaire de la classe (voir [sources.md](sources.md)). Welcome to the Jungle est écarté (conditions d'utilisation) ; Adzuna n'est pas nécessaire.

@@ -82,12 +82,12 @@ Les délais entre les requêtes (5 s pour le Guichet-Emplois, 1,5 s pour Jobicy,
 ## Données et mise à jour
 
 - `offres.json` contient toutes les offres de la dernière collecte, avec la provenance de chaque champ. `offres.html` est la page, recréée à chaque collecte. Ces deux fichiers ne sont pas dans Git : ils se recréent.
-- `cache/` garde les fiches déjà lues. Une collecte suivante ne relit que les nouvelles fiches.
+- `cache/` garde les fiches déjà lues. Une collecte suivante ne relit que les nouvelles fiches, et celles dont la date limite est passée alors que l'offre est toujours en ligne (l'employeur a souvent repoussé la date).
 - `historique-collectes.csv` garde une ligne par collecte (offres, nouvelles, disparues, erreurs). La page en tire les nouveautés et l'onglet « Statistiques ».
 - Si une source est en panne, les autres continuent, et l'avertissement le dit en mots simples. Si aucune source ne répond, rien n'est écrasé : les offres de la collecte précédente restent.
-- Depuis la fin novembre 2026, un seul employeur publie près de 1 800 annonces répétées sur le Guichet-Emplois. Ces « annonceurs de masse » (plus de 30 annonces) sont repérés automatiquement et masqués par défaut dans la page. Une case permet de les afficher.
+- Depuis la fin novembre 2026, un seul employeur publie près de 1 900 annonces répétées sur le Guichet-Emplois. Ces « annonceurs de masse » (plus de 30 annonces) sont repérés automatiquement et masqués par défaut dans la page. Une case permet de les afficher.
 
-Collecte du 3 décembre 2026 : 2 117 annonces (Guichet-Emplois 1 927, Greenhouse 106, Jobicy 51, Lever 27, Remotive 6). Sans l'annonceur de masse, il reste 340 offres différentes.
+Collecte du 15 décembre 2026 : 2 225 annonces (Guichet-Emplois 2 038, Greenhouse 111, Jobicy 46, Lever 27, Remotive 3). Sans l'annonceur de masse, il reste 302 annonces. C'est la collecte utilisée pour la [validation avec mon cas réel](docs/validation-cas-reel.md).
 
 ## Architecture
 
@@ -121,7 +121,7 @@ Les modules du dossier `application/` :
 | Recherche | `filtres.py`, `export.py` (CSV), `score_dec.py` |
 | CV et candidature | `candidature.py` (profil du CV, note, conseils), `lettre.py` (vérification d'une lettre) |
 | Page Web | `interface.py` (assemble `offres.html`), `interface_modele.html`, `interface_*.js` |
-| Tests | `test_*.py` (335 tests, hors ligne), `fixtures.py` (fausses pages et réponses) |
+| Tests | `test_*.py` (339 tests, hors ligne), `fixtures.py` (fausses pages et réponses) |
 
 Le modèle de données (`modele.py`) garde, pour chaque offre, les annonces d'origine (`SourceRecord`) et l'offre regroupée (`AggregatedOffer`). Une information absente reste vide : rien n'est deviné. Le dossier [`format-commun/`](format-commun/README.md) convertit ces offres au modèle `JobOffer` proposé par Gregory pour la classe.
 
@@ -159,7 +159,7 @@ cd application
 python -m unittest discover -p "test_*.py"
 ```
 
-Les 335 tests de l'application tournent hors ligne, en environ 20 secondes : ils utilisent de fausses pages et de fausses réponses (`fixtures.py`). Ils vérifient entre autres :
+Les 339 tests de l'application tournent hors ligne, en environ 20 secondes : ils utilisent de fausses pages et de fausses réponses (`fixtures.py`). Ils vérifient entre autres :
 - que le CV adapté contient exactement les mêmes mots que le CV ;
 - que la page et Python donnent les mêmes notes et les mêmes conseils ;
 - que le fichier Word produit par la page se relit ;
@@ -181,13 +181,15 @@ Deux autres dossiers ont leurs propres tests : `format-commun` (12 tests) et `li
 - La lettre proposée est un point de départ. Elle doit être complétée et relue. Dans une lettre en anglais, les phrases citées du CV restent dans la langue du CV.
 - Beaucoup d'offres du Guichet-Emplois n'ont pas de description complète (elle est seulement sur le site d'origine). Elles sont alors plus difficiles à noter.
 - Une collecte complète prend environ 20 minutes, à cause des délais imposés par le Guichet-Emplois.
+- Le classement ne tient pas compte de la date limite : une offre qui expire demain peut être en tête. La carte l'indique (« Expire dans 2 j », « Expirée »), et la case « Cacher les offres expirées » les retire de la liste.
+- Les limites vues avec mon propre CV sont détaillées dans le [bilan de validation](docs/validation-cas-reel.md).
 
 ## Contenu du dépôt
 
 | Dossier | Contenu |
 |---|---|
 | [`application/`](application/) | L'application : code, tests, exemples fictifs, [note de développement](application/note-livrable-3.md) et [plan de travail](application/plan.md) |
-| [`docs/`](docs/) | [Consignes](docs/consignes-projet-final-420-SV2-OQ.pdf), [plan du projet final](docs/plan-projet-final.md), [sources](docs/sources.md), [diapositives](docs/presentation-projet-final.pptx), [scénario de démonstration](docs/scenario-demo.md) |
+| [`docs/`](docs/) | [Consignes](docs/consignes-projet-final-420-SV2-OQ.pdf), [plan du projet final](docs/plan-projet-final.md), [sources](docs/sources.md), [diapositives](docs/presentation-projet-final.pptx), [scénario de démonstration](docs/scenario-demo.md), [bilan de validation avec mon cas réel](docs/validation-cas-reel.md) |
 | [`format-commun/`](format-commun/README.md) | Conversion des offres au format commun de la classe. À part de l'application |
 | [`livrables/`](livrables/) | [Livrable 1](livrables/01-inventaire-des-sites/sites.md) (inventaire des sites) et [livrable 2](livrables/02-preuve-de-concept-scraping/compte-rendu-livrable-2.md) (premier prototype) |
 | `personnel/` | Mon CV et ma lettre pour les essais. Dossier ignoré par Git : rien n'y est publié |
