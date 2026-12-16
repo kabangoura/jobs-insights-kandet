@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from fixtures import FIXTURE_PAGE, REMOTIVE_PAYLOAD, make_posting
 import main
+from modele import AggregatedOffer, SourceRecord
 
 
 class MainTests(unittest.TestCase):
@@ -45,7 +46,10 @@ class MainTests(unittest.TestCase):
         self.assertEqual(document["guichet_searches"][0]["announced_total"], 3)
         self.assertEqual(document["summary"]["offers_by_source"], {"Guichet-Emplois": 3, "Remotive": 2})
         self.assertEqual(document["remotive_total_in_api"], 3)
-        self.assertEqual(len(sample["offers"]), 3)
+        # l'échantillon garde toutes les sources (relisible avec --depuis)
+        self.assertEqual(sorted({o["source_records"][0]["source"] for o in sample["offers"]}), ["Guichet-Emplois", "Remotive"])
+        self.assertEqual(len(sample["offers"]), 5)
+        self.assertEqual(set(document["sources"]), {"Guichet-Emplois", "Remotive", "Jobicy", "Greenhouse", "Lever"})
         self.assertIn("5 offres uniques", text)
 
     def test_posting_details_reach_the_offers(self) -> None:
@@ -88,6 +92,21 @@ class ReadableErrorTests(unittest.TestCase):
     def test_other_errors_are_kept(self) -> None:
         self.assertEqual(main.readable_error("Jobicy : HTTP Error 403: Forbidden"), "Jobicy : HTTP Error 403: Forbidden")
 
+
+class EchantillonTests(unittest.TestCase):
+    @staticmethod
+    def offre(source: str, date: str, masse: bool = False) -> AggregatedOffer:
+        record = SourceRecord(source=source, source_id=date, url="", title="Dev", source_data={"mass_poster": masse})
+        return AggregatedOffer(title="Dev", employer="", location="", salary="", published_at=date, work_mode="",
+                               job_type="", category="", tags=[], description="", stage_status="not_indicated",
+                               stage_signals=[], search_terms=[], source_records=[record])
+
+    def test_offres_recentes_de_chaque_source_sans_annonceur_de_masse(self) -> None:
+        offres = [self.offre("Guichet-Emplois", f"2026-12-0{i}") for i in range(1, 5)]
+        offres += [self.offre("Guichet-Emplois", "2026-12-09", masse=True), self.offre("Lever", "2026-11-01")]
+        choisies = main.sample_offers(offres, per_source=2)
+        self.assertEqual([(o.source_records[0].source, o.published_at) for o in choisies],
+                         [("Guichet-Emplois", "2026-12-04"), ("Guichet-Emplois", "2026-12-03"), ("Lever", "2026-11-01")])
 
 if __name__ == "__main__":
     unittest.main()

@@ -63,6 +63,18 @@ class ServeurTests(unittest.TestCase):
         self.assertIn("Aucune offre pour l'instant", texte)
         self.assertFalse(self.page.exists())  # rien n'est écrit : la vraie page vient de la collecte
 
+    def test_first_use_shows_the_sample_when_there_is_one(self) -> None:
+        # Juste après le clonage : echantillon.json est montré au lieu d'une page vide.
+        self.page.unlink()
+        vraie = Path(__file__).with_name("echantillon.json")
+        (self.page.parent / "echantillon.json").write_bytes(vraie.read_bytes())
+        statut, corps = self.demande("GET", "/")
+        texte = corps.decode("utf-8")
+        self.assertEqual(statut, 200)
+        self.assertIn("échantillon livré avec le dépôt", texte)
+        self.assertIn('id="maj-bouton"', texte)
+        self.assertFalse(self.page.exists())
+
     def test_update_runs_once_and_reports_progress(self) -> None:
         statut, _ = self.demande("POST", "/api/mise-a-jour", {"X-Jobs-Insights": "1"})
         self.assertEqual(statut, 202)

@@ -34,7 +34,7 @@ $declencheur = New-ScheduledTaskTrigger -Daily -At $Heure
 $reglages = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)
 
 Register-ScheduledTask -TaskName $nom -Action $action -Trigger $declencheur -Settings $reglages `
-    -Description "Collecte des offres TI (Guichet-Emplois et Remotive) et mise à jour de offres.html" -Force | Out-Null
+    -Description "Collecte des offres TI (Guichet-Emplois, Remotive, Jobicy, Greenhouse et Lever) et mise à jour de offres.html" -Force | Out-Null
 
 Write-Host "Tâche « $nom » programmée chaque jour à $Heure."
 Write-Host "Pour la retirer : .\planifier-collecte.ps1 -Supprimer"

@@ -28,7 +28,7 @@ Toutes les commandes suivantes se lancent depuis ce dossier.
 python -m unittest discover -p "test_*.py" -v
 ```
 
-La dernière ligne doit être `OK`, après `Ran 294 tests`. Dix tests exécutent les scripts de la page avec Node.js : le CV, la lettre et les statistiques (comparés avec Python), et le suivi des candidatures. Si Node.js n'est pas installé, ces tests sont simplement sautés (`skipped`).
+La dernière ligne doit être `OK`, après `Ran 335 tests`. Dix tests exécutent les scripts de la page avec Node.js : le CV, la lettre et les statistiques (comparés avec Python), et le suivi des candidatures. Si Node.js n'est pas installé, ces tests sont simplement sautés (`skipped`).
 
 ### 3. Lancer la collecte
 
@@ -352,7 +352,7 @@ python .\application\main.py --depuis .\application\offres.json --lettre .\appli
 # Collecte régulière : comparaison avec la collecte précédente, page à jour, ménage du cache
 python .\application\main.py --nettoyer-cache --html --resume-seulement
 
-# Tests hors ligne (294 tests)
+# Tests hors ligne (335 tests)
 python -m unittest discover -s application -p "test_*.py" -v
 ```
 
@@ -854,7 +854,7 @@ Tests : 3 nouveaux (première utilisation, messages d'erreur de réseau) et le t
 - **Aide à la candidature :**
   - la note vient de règles simples. Elle ne comprend que les technologies et compétences de nos listes (54 et 14), écrites clairement dans le CV ;
   - 70 offres sur 195 ne listent ni technologie ni compétence : elles ne sont pas classées, et le programme le dit ;
-  - pas de PDF : il faut enregistrer le CV en `.docx` ;
+  - (limite levée au projet final : le CV peut maintenant être un `.docx` ou un PDF qui contient du texte) ;
   - les suggestions aident à savoir quoi mettre en avant, mais il faut toujours relire l'offre complète.
 
 - **Lettre de motivation :**

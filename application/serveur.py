@@ -88,6 +88,27 @@ class Collecte:
                 "lignes": list(self.lignes)}
 
 
+def page_de_depart(page: Path) -> str:
+    """Première utilisation (pas encore de offres.html) : la page avec le bouton « Mettre à jour les offres ».
+
+    Si echantillon.json (livré avec le dépôt) est à côté, ses offres sont montrées tout de suite,
+    pour essayer l'application sans attendre les 20 minutes de la première collecte. Rien n'est écrit.
+    """
+    from interface import build_html  # import ici : le serveur démarre vite
+    echantillon = page.parent / "echantillon.json"
+    if echantillon.exists():
+        from export import load_offers
+        from main import collected_on
+        try:
+            offres = load_offers(echantillon)
+        except (OSError, ValueError, TypeError):
+            offres = []
+        if offres:
+            return build_html(offres, collected_on(echantillon),
+                              " · échantillon livré avec le dépôt : « Mettre à jour les offres » lance une vraie collecte")
+    return build_html([])
+
+
 def creer_gestionnaire(collecte: Collecte, page: Path) -> type[BaseHTTPRequestHandler]:
     class Gestionnaire(BaseHTTPRequestHandler):
         server_version = "jobs-insights-kandet"
@@ -114,9 +135,7 @@ def creer_gestionnaire(collecte: Collecte, page: Path) -> type[BaseHTTPRequestHa
             chemin = self.path.split("?", 1)[0]
             if chemin in ("/", "/offres.html"):
                 if not page.exists():
-                    # Première utilisation : la page, sans offre, avec le bouton « Mettre à jour les offres ».
-                    from interface import build_html  # import ici : le serveur démarre vite
-                    return self._repondre(HTTPStatus.OK, build_html([]).encode("utf-8"), "text/html; charset=utf-8")
+                    return self._repondre(HTTPStatus.OK, page_de_depart(page).encode("utf-8"), "text/html; charset=utf-8")
                 return self._repondre(HTTPStatus.OK, page.read_bytes(), "text/html; charset=utf-8")
             if chemin == "/api/etat":
                 return self._json(HTTPStatus.OK, collecte.etat())

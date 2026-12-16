@@ -7,7 +7,7 @@ import unittest
 from candidature import build_profile
 from nouveautes import build_summary, new_offers
 from score_dec import load_program
-from test_historique import RegularCollectionTests
+import test_historique  # pas « from … import » : la classe serait trouvée et lancée deux fois
 from test_interface import offer
 
 PROGRAM = load_program()["technologies"]
@@ -60,7 +60,7 @@ class SummaryTests(unittest.TestCase):
 
 class MainTests(unittest.TestCase):
     def test_after_a_second_collection(self) -> None:
-        collector = RegularCollectionTests("test_second_collection_shows_what_changed")
+        collector = test_historique.RegularCollectionTests("test_second_collection_shows_what_changed")
         with TemporaryDirectory() as folder:
             collector.collect(folder, [101, 102, 103])
             output = collector.collect(folder, [101, 102, 104], "--nouveautes")

@@ -29,10 +29,10 @@ Le bouton **« Mettre à jour les offres »** relance la collecte depuis la page
 
 Il faut **Python 3.12 ou plus récent** ([python.org](https://www.python.org/downloads/)). Pendant l'installation, cochez « Add python.exe to PATH ».
 
-L'application utilise surtout la bibliothèque standard de Python. Une seule bibliothèque est à installer, pour lire les CV en PDF :
+L'application utilise surtout la bibliothèque standard de Python. Une seule bibliothèque est à installer, pour lire les CV en PDF. Elle est notée dans [`requirements.txt`](requirements.txt) :
 
 ```powershell
-pip install pypdf
+pip install -r requirements.txt
 ```
 
 Sans `pypdf`, tout fonctionne sauf la lecture des PDF. La page le dit et propose d'utiliser un fichier Word ou texte.
@@ -50,7 +50,7 @@ cd jobs-insights-kandet
 
 **Double-cliquez sur `Demarrer.cmd`.** Ce fichier lance le petit serveur local (`application/serveur.py`), puis ouvre la page `http://127.0.0.1:8000` dans le navigateur. Pour arrêter, fermez la fenêtre « Offres TI - serveur ».
 
-**La première fois**, il n'y a pas encore d'offres. La page s'ouvre vide, avec le bouton « Mettre à jour les offres ». La première collecte prend environ 20 minutes, parce que le Guichet-Emplois demande 5 secondes entre deux pages (`robots.txt`). La progression s'affiche dans la page. Les collectes suivantes sont plus rapides grâce au cache.
+**La première fois**, il n'y a pas encore de collecte sur l'ordinateur. La page montre alors l'échantillon livré avec le dépôt ([`application/echantillon.json`](application/echantillon.json) : des offres récentes des cinq sources). On peut donc essayer tout le parcours (profil, classement, candidature) tout de suite. Le bouton « Mettre à jour les offres » lance une vraie collecte, qui prend environ 20 minutes la première fois, parce que le Guichet-Emplois demande 5 secondes entre deux pages (`robots.txt`). La progression s'affiche dans la page. Les collectes suivantes sont plus rapides grâce au cache.
 
 On peut aussi tout faire dans un terminal, depuis le dossier `application` :
 
@@ -58,6 +58,7 @@ On peut aussi tout faire dans un terminal, depuis le dossier `application` :
 cd application
 python serveur.py                                          # même chose que Demarrer.cmd (http://127.0.0.1:8000)
 python main.py                                             # collecte + offres.json + offres.html
+python main.py --depuis echantillon.json                   # offres.json + offres.html à partir de l'échantillon, sans rien télécharger
 python main.py --depuis offres.json --cv cv-exemple.txt    # classement des offres pour un CV fictif, sans rien télécharger
 python main.py --help                                      # toutes les options
 ```
@@ -76,7 +77,7 @@ Il n'y a rien à configurer pour commencer : pas de clé, pas de compte, pas de 
 | Port du serveur | `python serveur.py --port 8080` |
 | Collecte automatique chaque jour (facultatif) | `application/planifier-collecte.ps1` crée une tâche planifiée Windows qui lance `collecte-reguliere.ps1`. Rien n'est planifié par défaut. |
 
-Les délais entre les requêtes (5 s pour le Guichet-Emplois, 1,5 s pour Jobicy) sont fixés dans le code. On ne doit pas les réduire.
+Les délais entre les requêtes (5 s pour le Guichet-Emplois, 1,5 s pour Jobicy, Greenhouse et Lever) sont fixés dans le code. On ne doit pas les réduire.
 
 ## Données et mise à jour
 
@@ -120,7 +121,7 @@ Les modules du dossier `application/` :
 | Recherche | `filtres.py`, `export.py` (CSV), `score_dec.py` |
 | CV et candidature | `candidature.py` (profil du CV, note, conseils), `lettre.py` (vérification d'une lettre) |
 | Page Web | `interface.py` (assemble `offres.html`), `interface_modele.html`, `interface_*.js` |
-| Tests | `test_*.py` (333 tests, hors ligne), `fixtures.py` (fausses pages et réponses) |
+| Tests | `test_*.py` (335 tests, hors ligne), `fixtures.py` (fausses pages et réponses) |
 
 Le modèle de données (`modele.py`) garde, pour chaque offre, les annonces d'origine (`SourceRecord`) et l'offre regroupée (`AggregatedOffer`). Une information absente reste vide : rien n'est deviné. Le dossier [`format-commun/`](format-commun/README.md) convertit ces offres au modèle `JobOffer` proposé par Gregory pour la classe.
 
@@ -158,12 +159,14 @@ cd application
 python -m unittest discover -p "test_*.py"
 ```
 
-Les 333 tests tournent hors ligne, en environ 20 secondes : ils utilisent de fausses pages et de fausses réponses (`fixtures.py`). Ils vérifient entre autres :
+Les 335 tests de l'application tournent hors ligne, en environ 20 secondes : ils utilisent de fausses pages et de fausses réponses (`fixtures.py`). Ils vérifient entre autres :
 - que le CV adapté contient exactement les mêmes mots que le CV ;
 - que la page et Python donnent les mêmes notes et les mêmes conseils ;
 - que le fichier Word produit par la page se relit ;
 - que les scripts de la page sont valides ;
 - qu'aucun CV ni aucune lettre ne peut être publié par Git.
+
+Deux autres dossiers ont leurs propres tests : `format-commun` (12 tests) et `livrables/02-preuve-de-concept-scraping` (33 tests). On les lance de la même façon, depuis leur dossier.
 
 ## Confidentialité
 

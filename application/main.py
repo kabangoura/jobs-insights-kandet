@@ -1,7 +1,7 @@
-"""Collecte d'offres d'emploi et de stage en informatique (livrable 3).
+"""Assistant de recherche d'emploi et de stage en informatique (projet final).
 
 Point d'entrée en ligne de commande. Le travail est réparti dans les modules :
-collecte (HTTP), guichet, fiches, remotive, normalisation, fusion (doublons),
+collecte (HTTP), guichet, fiches, remotive, autres_sources (Jobicy, Greenhouse, Lever), normalisation, fusion (doublons),
 competences, analyse (statistiques), regions, filtres, export (CSV), interface (page HTML)
 candidature (comparaison avec un CV) et lettre (vérification d'une lettre de motivation).
 
@@ -33,7 +33,7 @@ from interface import open_data_for_page, write_html
 from lettre import build_letter_report, check_letter, find_offer, letter_tips
 from texte import french_date
 from guichet import CNP_CODES_TI, GUICHET_DELAY_SECONDS, GUICHET_SEARCH_URL, fetch_guichet
-from autres_sources import collect_other_sources
+from autres_sources import GREENHOUSE_URL, JOBICY_URL, LEVER_URL, collect_other_sources
 from donnees_ouvertes import DEFAULT_MONTHS, load_summary as load_open_data, update as update_open_data
 from historique import Changes, append_history, clean_cache, compare_with_previous, load_previous, read_history
 from nouveautes import build_summary as build_news_summary
@@ -54,7 +54,8 @@ DOSSIER = Path(__file__).resolve().parent
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Collecte d'offres TI : Guichet-Emplois (recherche HTML et fiches) et Remotive (API)."
+        description="Collecte d'offres TI : Guichet-Emplois (recherche HTML et fiches), Remotive, Jobicy, "
+                    "Greenhouse et Lever (API publiques)."
     )
     collecte = parser.add_argument_group("collecte")
     collecte.add_argument(
@@ -200,7 +201,8 @@ def build_parser() -> argparse.ArgumentParser:
     sorties.add_argument(
         "--echantillon",
         type=Path,
-        help="Écrit aussi un petit fichier avec les 10 premières offres du Guichet-Emplois.",
+        help="Écrit aussi un petit fichier d'offres récentes de toutes les sources (sans les annonceurs de masse), "
+             "à relire avec --depuis.",
     )
     sorties.add_argument(
         "--sans-sauvegarde",
@@ -382,7 +384,10 @@ def save_json(args: argparse.Namespace, offers: list[AggregatedOffer], report: d
     document = {
         "generated_at": generated_at,
         "parameters": report["parameters"],
-        "sources": {"Guichet-Emplois": GUICHET_SEARCH_URL, "Remotive": REMOTIVE_API_URL},
+        "sources": {
+            "Guichet-Emplois": GUICHET_SEARCH_URL, "Remotive": REMOTIVE_API_URL, "Jobicy": JOBICY_URL,
+            "Greenhouse": GREENHOUSE_URL, "Lever": LEVER_URL,
+        },
         "remotive_notice": (
             "Offres Remotive : garder l'attribution et le lien d'origine, ne pas les republier "
             f"sur un site tiers, au plus {REMOTIVE_MAX_REQUESTS_PER_DAY} appels par jour."
@@ -401,12 +406,22 @@ def save_json(args: argparse.Namespace, offers: list[AggregatedOffer], report: d
     print(f"Résultats enregistrés dans : {args.sortie}")
 
     if args.echantillon:
-        sample = [asdict(offer) for offer in offers if offer.source_records[0].source == "Guichet-Emplois"][:10]
+        sample = [asdict(offer) for offer in sample_offers(offers)]
         args.echantillon.write_text(
             json.dumps({"generated_at": generated_at, "offers": sample}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         print(f"Échantillon enregistré dans : {args.echantillon}")
+
+
+def sample_offers(offers: list[AggregatedOffer], per_source: int = 10) -> list[AggregatedOffer]:
+    """Les offres les plus récentes de chaque source, sans les annonceurs de masse (fichier --echantillon)."""
+    by_source: dict[str, list[AggregatedOffer]] = {}
+    for offer in sorted(offers, key=lambda item: item.published_at or "", reverse=True):
+        if any(record.source_data.get("mass_poster") for record in offer.source_records):
+            continue
+        by_source.setdefault(offer.source_records[0].source, []).append(offer)
+    return [offer for group in by_source.values() for offer in group[:per_source]]
 
 
 def compare_cv(args: argparse.Namespace, offers: list[AggregatedOffer], filters: Filters) -> None:

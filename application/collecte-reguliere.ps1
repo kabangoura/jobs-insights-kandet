@@ -5,6 +5,7 @@
 #
 # La collecte respecte les règles des sites : 5 secondes entre deux pages du Guichet-Emplois,
 # et la réponse de Remotive est gardée 24 heures (l'API demande au plus 4 appels par jour).
+# Jobicy, Greenhouse et Lever sont lus par leurs API publiques, avec une pause entre deux appels.
 
 $ErrorActionPreference = "Stop"
 $dossier = $PSScriptRoot
