@@ -2,44 +2,48 @@
 
 Présentation du mercredi 16 décembre 2026. Diapositives : [`presentation-projet-final.pptx`](presentation-projet-final.pptx). Les notes de présentation sont sous chaque diapositive.
 
-Durée visée : environ 12 minutes, plus les questions. La démonstration est au centre, comme le demandent les consignes.
+Durée : **10 minutes**, démonstration comprise. La démonstration est au centre, comme le demandent les consignes. Il faut parler vite sur les diapositives (les notes sont courtes) et ne rien relancer de long pendant la démo.
 
 | Temps | Diapositives | Contenu |
 |---|---|---|
-| 0:00 | 1 à 3 | La solution : objectifs, approche, parcours en 5 étapes |
-| 2:00 | 4 et 5 | Architecture et ce que je reprends de la classe |
-| 4:00 | 6 et 7 | Collecte et traitement |
-| 5:30 | 8 | **Démonstration** : offres, filtres, fiche, CV, classement |
-| 9:00 | 9 | **Démonstration** : aide à la candidature |
-| 11:00 | 10 et 11 | Bilan, puis questions |
+| 0:00 | 1 à 3 | La solution : objectifs, approche, parcours en 5 étapes (1 min 15) |
+| 1:15 | 4 et 5 | Architecture et ce que je reprends de la classe (1 min) |
+| 2:15 | 6 et 7 | Collecte et traitement (1 min) |
+| 3:15 | 8 | **Démonstration** : offres, filtres, CV, classement (3 min) |
+| 6:15 | 9 | **Démonstration** : aide à la candidature (2 min 15) |
+| 8:30 | 10 et 11 | Bilan (1 min), puis questions |
 
-## À préparer la veille (15 décembre)
+Il reste environ 30 secondes de marge. Si je suis en retard, je passe vite sur les diapositives 5 et 7.
 
-1. Lancer une collecte complète avec le bouton « Mettre à jour les offres » (environ 20 minutes), pour avoir des offres récentes. Vérifier qu'elle finit sans erreur.
-2. Lancer les tests : `cd application`, puis `python -m unittest discover -p "test_*.py"`.
-3. Préparer une version **expurgée** de mon CV dans `personnel/` (sans adresse, téléphone ni courriel), en PDF et en Word.
-4. Choisir à l'avance **l'offre réelle** de la démonstration : une offre récente, non expirée, qui demande des technologies de mon CV. Noter son titre pour la retrouver vite avec la recherche.
-5. Préparer ma lettre de présentation (version expurgée), pour montrer la vérification d'une lettre existante.
-6. Le matin : ouvrir `Demarrer.cmd`, vérifier que la page s'affiche, fermer les autres fenêtres et agrandir le texte du navigateur (Ctrl et +) pour qu'on lise bien au projecteur.
+## Prêt depuis le 15 décembre
+
+- Collecte complète du 15 décembre (2 225 annonces, aucune erreur), avec les dates limites relues : la page `application/offres.html` est à jour.
+- Tests : 339 OK.
+- Mon CV et ma lettre sont dans `personnel/`, en PDF et en Word. Les coordonnées sont des exemples.
+- Offre réelle de la démonstration : **Intern - Fullstack Developer (Python - Summer 2027)**, chez AlayaCare (la chercher avec « AlayaCare »).
+
+## Le matin
+
+1. Double-cliquer sur `Demarrer.cmd`, vérifier que la page s'affiche.
+2. Fermer les autres fenêtres et agrandir le texte du navigateur (Ctrl et +) pour qu'on lise bien au projecteur.
+3. Garder ouverts : la présentation, la page, et le dossier `personnel/` (pour déposer le CV).
+4. **Ne pas relancer la collecte** : elle prend au moins 20 minutes, et le Guichet-Emplois était très lent le 15 au soir.
 
 ## Déroulement de la démonstration
 
-**Partie 4 : exploration, recherche et classement** (environ 3 min 30 s)
+**Partie 4 : exploration, recherche et classement** (3 min)
 
-1. La page est déjà ouverte (`Demarrer.cmd`). Montrer l'en-tête : le nombre d'offres, la date de la collecte et les nouveautés.
-2. Montrer le bouton **« Mettre à jour les offres »** et expliquer : il relance les cinq collecteurs, la progression s'affiche dans la page, et une collecte complète prend environ 20 minutes. Ne pas la lancer en direct.
-3. Filtres : choisir la région Capitale-Nationale, puis une technologie (par exemple Python), puis cocher « Stages seulement ». Montrer que le nombre d'offres change et que l'adresse garde la recherche.
-4. Ouvrir la **fiche détaillée** d'une offre : description, études, expérience, langues, lien vers l'annonce d'origine.
-5. Étape **Mon profil** : déposer mon CV en PDF, puis cliquer sur « Analyser mon CV ». Lire ce que la page a compris : technologies, compétences, langues, recherche de stage.
-6. Étape **Offres pour moi** : les offres classées, avec la note sur 100. Ouvrir « Comment la note sur 100 est calculée ». Montrer, pour une offre, les technologies en commun et celles qui manquent.
+1. Montrer l'en-tête (nombre d'offres, date de la collecte) et le bouton **« Mettre à jour les offres »**, sans le lancer.
+2. Filtres : choisir **Niveau : débutant**, puis cocher **Stages** : il reste le stage d'AlayaCare. Ouvrir sa **fiche détaillée** quelques secondes.
+3. Étape **Mon profil** : déposer mon CV en PDF, puis « Analyser mon CV ». Lire ce que la page a compris (technologies, langues, recherche de stage).
+4. Étape **Offres pour moi** : les offres classées avec la note sur 100. Montrer les technologies en commun et celles qui manquent, et dire franchement qu'un poste senior est 6e : la note tient peu compte du niveau.
 
-**Partie 5 : aide à la candidature** (environ 2 min)
+**Partie 5 : aide à la candidature** (2 min 15)
 
-1. Sur l'offre choisie la veille, cliquer sur **« Préparer ma candidature »**.
-2. **Mon CV et cette offre** : lire un point fort et une modification proposée.
-3. **CV adapté** : montrer la liste des changements, puis le texte. Insister : ce sont exactement les mots de mon CV, dans un autre ordre.
-4. **Lettre proposée** : montrer la phrase citée de mon CV et les passages [entre crochets]. Cliquer sur « Vérifier cette lettre » : le vérificateur signale les zones à compléter.
-5. Cliquer sur **« Télécharger en Word (.docx) »** et ouvrir le fichier dans Word.
+1. Sur le stage d'AlayaCare (8e), cliquer sur **« Préparer ma candidature »**.
+2. **Mon CV et cette offre** : un point fort et un point à améliorer (Vue.js, CI/CD absents du CV).
+3. **CV adapté** : la liste des changements. Insister : ce sont exactement les mots de mon CV, dans un autre ordre.
+4. **Lettre proposée** (en anglais, comme l'annonce) : les passages [entre crochets]. Puis « Télécharger en Word (.docx) ».
 
 ## Si quelque chose ne marche pas
 
