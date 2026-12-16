@@ -58,7 +58,7 @@ On peut aussi tout faire dans un terminal, depuis le dossier `application` :
 cd application
 python serveur.py                                          # même chose que Demarrer.cmd (http://127.0.0.1:8000)
 python main.py                                             # collecte + offres.json + offres.html
-python main.py --depuis echantillon.json                   # offres.json + offres.html à partir de l'échantillon, sans rien télécharger
+python main.py --depuis echantillon.json                   # offres.html à partir de l'échantillon, sans rien télécharger
 python main.py --depuis offres.json --cv cv-exemple.txt    # classement des offres pour un CV fictif, sans rien télécharger
 python main.py --help                                      # toutes les options
 ```
