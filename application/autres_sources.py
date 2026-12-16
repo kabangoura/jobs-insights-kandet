@@ -119,10 +119,11 @@ def salary_from_text(description: str) -> tuple[str, str]:
 
 def _record(source: str, origin: str, source_id: str, url: str, title: str, employer: str, location: str,
             published: str, description: str, job_type: str = "", category: str = "", remote: bool = False,
-            raw: dict | None = None, mode: str = "") -> SourceRecord:
+            raw: dict | None = None, mode: str = "", salary_field: tuple[str, str] = ("", "")) -> SourceRecord:
     stage_status, stage_signals = classify_stage(title, job_type, description)
     city, province = place(location)
-    salary, currency = salary_from_text(description)
+    # Un salaire donné dans un champ de l'API passe avant celui écrit dans la description.
+    salary, currency = salary_field if salary_field[0] else salary_from_text(description)
     return SourceRecord(
         salary=salary, salary_currency=currency,
         source=source, source_id=source_id, url=url, title=title, origin_site=origin, employer=employer,
@@ -130,6 +131,27 @@ def _record(source: str, origin: str, source_id: str, url: str, title: str, empl
         job_type=job_type, category=category, description=description, city=city, province=province,
         stage_status=stage_status, stage_signals=stage_signals, source_data=raw or {},
     )
+
+
+def jobicy_salary(job: dict) -> tuple[str, str]:
+    """Salaire annuel des champs annualSalaryMin / annualSalaryMax de Jobicy, s'ils sont remplis.
+
+    Vérifié le 15 décembre 2026 : aucune des 41 offres TI ne les remplit. On les lit quand même ;
+    une seule valeur suffit (« 90000 $ par année »). La devise n'est gardée que si elle est donnée.
+    """
+    values = []
+    for key in ("annualSalaryMin", "annualSalaryMax"):
+        try:
+            value = float(job.get(key))
+        except (TypeError, ValueError):
+            continue
+        if value >= MIN_ANNUAL:
+            values.append(int(value))
+    if not values:
+        return "", ""
+    low, high = min(values), max(values)
+    text = f"{low} à {high} $ par année" if low != high else f"{low} $ par année"
+    return text, str(job.get("salaryCurrency") or "").upper()[:3]
 
 
 def parse_jobicy(payload: dict) -> list[SourceRecord]:
@@ -143,7 +165,7 @@ def parse_jobicy(payload: dict) -> list[SourceRecord]:
             "Jobicy", "Jobicy", str(job.get("id") or job.get("url")), str(job.get("url") or ""),
             str(job.get("jobTitle") or ""), str(job.get("companyName") or ""), str(job.get("jobGeo") or ""),
             str(job.get("pubDate") or "")[:10], readable_text(str(job.get("jobDescription") or "")), job_type,
-            ", ".join(industries), remote=True,
+            ", ".join(industries), remote=True, salary_field=jobicy_salary(job),
             raw={key: job.get(key) for key in ("jobLevel", "jobGeo", "jobIndustry", "annualSalaryMin",
                                                "annualSalaryMax", "salaryCurrency")},
         ))
@@ -201,12 +223,16 @@ def collect_other_sources(cache_dir: Path, fetch: Callable[[str, str], bytes] = 
     now = time.time()
     calls = 0
 
-    def get(url: str) -> object:
+    def polite_fetch(url: str, accept: str) -> bytes:
+        # Le délai n'est utile qu'avant une vraie requête : une réponse lue dans le cache n'attend pas.
         nonlocal calls
         if calls:
             sleep(DELAY_SECONDS)
         calls += 1
-        return _cached_json(url, cache_dir, fetch, now)
+        return fetch(url, accept)
+
+    def get(url: str) -> object:
+        return _cached_json(url, cache_dir, polite_fetch, now)
 
     try:
         found = parse_jobicy(get(JOBICY_URL))  # type: ignore[arg-type]

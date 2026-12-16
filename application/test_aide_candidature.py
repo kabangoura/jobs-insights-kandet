@@ -208,7 +208,8 @@ console.log(JSON.stringify(a.lettre(d.cv, p, c.comparer(p, d.offre), d.offre, { 
 
     # --- Fichier Word ---------------------------------------------------------------------
     def test_word_file_reads_back_in_python(self) -> None:
-        texte = "Camille Exemple\n\nCompétences\nC# & SQL <avancé> « oui »\nLigne 2"
+        # \x0c (saut de page) vient parfois d'un PDF : interdit en XML, il est retiré.
+        texte = "Camille Exemple\n\nCompétences\nC# & SQL <avancé> « oui »\x0c\nLigne 2"
         script = self.ENTETE + """
 const octets = fichierDocx(d.texte, ["Compétences"]);
 require("fs").writeFileSync(require("path").join(process.argv[5], "essai.docx"), octets);
@@ -221,7 +222,7 @@ console.log(JSON.stringify(Array.from(octets)));
             with zipfile.ZipFile(fichier) as archive:
                 self.assertIsNone(archive.testzip())  # sommes de contrôle correctes
                 document = archive.read("word/document.xml").decode("utf-8")
-            self.assertEqual(_read_docx(fichier), texte)
+            self.assertEqual(_read_docx(fichier), texte.replace("\x0c", ""))
         self.assertIn("<w:b/></w:rPr><w:t xml:space=\"preserve\">Compétences<", document)
         self.assertEqual(document.count("<w:b/>"), 1)
 

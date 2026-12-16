@@ -56,7 +56,15 @@ def write_csv(offers: list[AggregatedOffer], path: Path) -> None:
         writer = csv.writer(file, delimiter=";")
         writer.writerow([header for header, _value in CSV_COLUMNS])
         for offer in offers:
-            writer.writerow([value(offer) for _header, value in CSV_COLUMNS])
+            writer.writerow([safe_cell(value(offer)) for _header, value in CSV_COLUMNS])
+
+
+def safe_cell(value: object) -> object:
+    """Un texte qui commence par = + - @ serait exécuté comme une formule par Excel (titre ou
+    description venant d'un site) : on met une apostrophe devant. Les nombres restent des nombres."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@"):
+        return "'" + value
+    return value
 
 
 def load_offers(path: Path) -> list[AggregatedOffer]:

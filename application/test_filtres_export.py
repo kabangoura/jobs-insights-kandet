@@ -196,5 +196,18 @@ class MainFiltersTests(CollecteSimulee, unittest.TestCase):
         self.assertIn("Impossible de lire", str(error.exception))
 
 
+class FormulesCsvTests(unittest.TestCase):
+    """Un titre comme « =HYPERLINK(...) » venant d'un site ne doit pas devenir une formule dans Excel."""
+
+    def test_text_starting_like_a_formula_gets_an_apostrophe(self) -> None:
+        from export import safe_cell
+        self.assertEqual(safe_cell("=HYPERLINK(\"http://x\")"), "'=HYPERLINK(\"http://x\")")
+        self.assertEqual(safe_cell("@SUM(A1)"), "'@SUM(A1)")
+        self.assertEqual(safe_cell("-commande"), "'-commande")
+        self.assertEqual(safe_cell("Développeur"), "Développeur")
+        self.assertEqual(safe_cell(-5), -5)  # un nombre reste un nombre
+        self.assertEqual(safe_cell(None), None)
+
+
 if __name__ == "__main__":
     unittest.main()

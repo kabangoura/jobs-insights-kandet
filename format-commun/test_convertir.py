@@ -69,6 +69,16 @@ class ConvertirTests(unittest.TestCase):
         self.assertEqual(o["lieu"], "USA, Canada")  # texte de l'offre, pas réécrit
         self.assertEqual((o["type_poste"], o["salaire"]), ("Temps plein", None))
 
+    def test_chaque_source_a_son_prefixe(self) -> None:
+        for source, attendu in (("Jobicy", "jb-77"), ("Greenhouse", "gh-77"), ("Lever", "lv-77")):
+            o = convertir_offre(offre(source_records=[{"source": source, "source_id": "77", "url": "", "origin_site": source}]), "")
+            self.assertEqual(o["id"], attendu)
+
+    def test_province_canadienne_donne_le_pays(self) -> None:
+        autre = [{"source": "Greenhouse", "source_id": "8", "url": "", "origin_site": "Greenhouse"}]
+        self.assertEqual(convertir_offre(offre(source_records=autre, province="QC"), "")["pays"], "Canada")
+        self.assertEqual(convertir_offre(offre(source_records=autre, province=""), "")["pays"], NON_SPECIFIE)
+
     def test_champs_absents(self) -> None:
         o = convertir_offre(offre(employer="", location="", province="", job_type="", work_mode="",
                                   description="", salary="", published_at=""), "")

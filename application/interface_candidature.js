@@ -300,7 +300,8 @@ function creerAideCandidature(REGLES) {
 // ce que Word accepte. Un paragraphe par ligne ; les lignes de `titres` sont en gras.
 function fichierDocx(texte, titres = []) {
   const enGras = new Set(titres);
-  const echapper = (t) => t.replace(/&/g, "&amp;").replace(/[<]/g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  // Les caractères de contrôle (parfois copiés d'un PDF) sont interdits en XML : Word refuserait le fichier.
+  const echapper = (t) => t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/[<]/g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const paragraphes = String(texte).split("\n").map((ligne) => {
     const gras = enGras.has(ligne) ? "<w:rPr><w:b/></w:rPr>" : "";

@@ -107,6 +107,31 @@ class CollectTests(unittest.TestCase):
         self.collect()
         self.assertEqual(len(self.calls) - first, 1)  # seule la source en erreur est redemandée
 
+    def test_no_pause_when_the_answer_comes_from_the_cache(self) -> None:
+        self.collect()
+        self.pauses.clear()
+        self.collect()  # tout vient du cache, sauf la source en erreur : un seul appel, donc aucune pause
+        self.assertEqual(self.pauses, [])
+
+
+class JobicySalaryTests(unittest.TestCase):
+    def test_salary_fields_of_the_api(self) -> None:
+        from autres_sources import jobicy_salary
+        self.assertEqual(jobicy_salary({"annualSalaryMin": 90000, "annualSalaryMax": "120000", "salaryCurrency": "usd"}),
+                         ("90000 à 120000 $ par année", "USD"))
+        self.assertEqual(jobicy_salary({"annualSalaryMin": 95000}), ("95000 $ par année", ""))
+        self.assertEqual(jobicy_salary({"annualSalaryMin": None, "annualSalaryMax": ""}), ("", ""))
+        self.assertEqual(jobicy_salary({"annualSalaryMin": 25}), ("", ""))  # taux horaire ou erreur : ignoré
+
+    def test_field_salary_becomes_numbers(self) -> None:
+        from normalisation import normalize_record
+        payload = json.loads(json.dumps(JOBICY))
+        payload["jobs"][0].update(annualSalaryMin=90000, annualSalaryMax=120000, salaryCurrency="CAD")
+        record = parse_jobicy(payload)[0]
+        normalize_record(record)
+        self.assertEqual((record.salary_min, record.salary_max, record.salary_unit, record.salary_currency),
+                         (90000.0, 120000.0, "année", "CAD"))
+
 
 if __name__ == "__main__":
     unittest.main()

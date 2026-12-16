@@ -30,7 +30,11 @@ DOSSIER = Path(__file__).resolve().parent
 ENTREE_PAR_DEFAUT = DOSSIER.parent / "application" / "offres.json"
 NON_SPECIFIE = "Non spécifié"
 # Source de mon projet -> (nom dans le format commun, préfixe de l'identifiant)
-SOURCES = {"Guichet-Emplois": ("guichet-emplois", "ge"), "Remotive": ("remotive", "rem")}
+SOURCES = {
+    "Guichet-Emplois": ("guichet-emplois", "ge"), "Remotive": ("remotive", "rem"), "Jobicy": ("jobicy", "jb"),
+    "Greenhouse": ("greenhouse", "gh"), "Lever": ("lever", "lv"),
+}
+PROVINCES = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
 CHAMPS = [
     "id", "titre", "entreprise", "lieu", "province", "pays", "url", "source", "source_partenaire",
     "date_publication", "type_poste", "modalite", "est_stage", "statut_stage", "description",
@@ -77,7 +81,8 @@ def convertir_offre(offre: dict, date_extraction: str) -> dict:
         "entreprise": offre.get("employer") or NON_SPECIFIE,
         "lieu": offre.get("location") or NON_SPECIFIE,
         "province": offre.get("province") or NON_SPECIFIE,
-        "pays": "Canada" if est_guichet else NON_SPECIFIE,  # le Guichet-Emplois ne publie que des offres au Canada
+        # Canada : le Guichet-Emplois ne publie que des offres au Canada, et une province canadienne le dit aussi.
+        "pays": "Canada" if est_guichet or (offre.get("province") or "").upper() in PROVINCES else NON_SPECIFIE,
         "url": premiere.get("url", ""),
         "source": nom_source,
         "source_partenaire": origine if est_guichet and origine and origine != "Guichet-Emplois" else None,

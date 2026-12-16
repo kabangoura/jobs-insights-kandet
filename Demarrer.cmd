@@ -6,7 +6,12 @@ setlocal
 cd /d "%~dp0\application"
 set "ADRESSE=http://127.0.0.1:8000"
 
-where python >nul 2>nul
+rem Python : la commande python, sinon le lanceur py de Windows.
+rem On l'essaie vraiment : sans Python, la commande python peut n'etre qu'un raccourci vers le Microsoft Store.
+set "PY=python"
+python --version >nul 2>nul
+if errorlevel 1 set "PY=py"
+%PY% --version >nul 2>nul
 if errorlevel 1 (
     echo Python est introuvable. Installez Python 3.12 ou plus recent depuis https://www.python.org/downloads/
     echo puis cochez "Add python.exe to PATH" pendant l'installation.
@@ -19,12 +24,12 @@ call :serveur_pret
 if not errorlevel 1 goto ouvrir
 
 if not exist offres.html (
-    echo Premiere utilisation : il n'y a pas encore d'offres.
-    echo Dans la page, cliquez sur « Mettre a jour les offres » : environ 20 minutes la premiere fois.
+    echo Premiere utilisation : la page montre l'echantillon livre avec le depot.
+    echo Pour les offres du jour, cliquez sur « Mettre a jour les offres » : environ 20 minutes la premiere fois.
     echo.
 )
 echo Demarrage du serveur. Pour l'arreter, fermez la fenetre « Offres TI - serveur ».
-start "Offres TI - serveur" /min python serveur.py
+start "Offres TI - serveur" /min %PY% serveur.py
 
 rem Attendre que le serveur reponde (au plus 15 secondes).
 for /l %%i in (1,1,15) do (
